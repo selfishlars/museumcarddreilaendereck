@@ -125,7 +125,7 @@ cardChunks.forEach((chunk, i) => {
 
 // ── 3. DATABASE.MD ───────────────────────────────────────────────────────────
 const db = read('DATABASE.MD');
-const dbVisits = db.slice(db.indexOf('## TABELLE: visits'), db.indexOf('## TABELLE: museums'));
+const dbVisits = db.slice(db.indexOf('## TABELLE: visits'), db.indexOf('## MUSEEN'));
 const dbRows = dbVisits.split('\n').filter((l) => /^\|\s*\d+\s*\|/.test(l)).map((l) => l.split('|').map((c) => c.trim()));
 check(dbRows.length === n, `DATABASE.MD visits: ${n} Zeilen`, `DATABASE.MD visits: ${dbRows.length} Zeilen ≠ ${n} Besuche`);
 const dbSum = dbRows.reduce((sum, r) => sum + Number(r[7]), 0);
@@ -150,16 +150,9 @@ const expectSummary = {
 for (const [key, want] of Object.entries(expectSummary)) {
   check(summary[key] === want, `DATABASE.MD savings_summary.${key} = ${want}`, `DATABASE.MD savings_summary.${key}: „${summary[key]}“ ≠ erwartet „${want}“`);
 }
-// Besucht-Tabelle (museums): Koordinaten, Preis und Datum je Besuch = VISITS
-const dbMuseums = db.slice(db.indexOf('### Besucht'), db.indexOf('\n---\n', db.indexOf('### Besucht')))
-  .split('\n').filter((l) => /^\|\s*[A-Z]{2}-\d+/.test(l)).map((l) => l.split('|').map((c) => c.trim()));
-for (const fv of firstVisits) {
-  const v = { ...museumOf(fv), ...fv };
-  const row = dbMuseums.find((r) => norm(r[2]) === norm(v.name));
-  if (!row) { errors.push(`DATABASE.MD „Besucht“-Tabelle: „${v.name}“ fehlt`); continue; }
-  const same = Number(row[5]) === v.lat && Number(row[6]) === v.lng && Number(row[9]) === v.savings && row[11] === v.date;
-  check(same, `DATABASE.MD Besucht: ${v.name} (Koordinaten/Preis/Datum)`, `DATABASE.MD Besucht: „${v.name}“ weicht ab (DB: ${row[5]}/${row[6]}, ${row[9]} €, ${row[11]} — index.html: ${v.lat}/${v.lng}, ${v.savings} €, ${v.date})`);
-}
+const dbPairs = dbRows.map((r) => `${r[3]} ${r[2]}`).sort().join();
+check(dbPairs === VISITS.map((v) => `${v.date} ${v.museumId}`).sort().join(), 'DATABASE.MD visits: museum_id = VISITS.museumId', 'DATABASE.MD visits: museum_id weicht von VISITS.museumId ab');
+check(!/^### Besucht|^\|\s*(CH|DE|FR)-\d+\s*\|\s*[^|]*\|\s*[^|]*\|\s*(CH|DE|FR)\s*\|/m.test(db), 'DATABASE.MD: keine Museumstabellen (Museumsdaten nur in MUSEUMS)', 'DATABASE.MD: Museumstabelle gefunden — Museumsdaten gehören nach MUSEUMS in index.html');
 check(new RegExp(`Datenstand Besuche: ${n} `).test(db), 'DATABASE.MD: Datenstand-Zähler', `DATABASE.MD: „Datenstand Besuche“ ≠ ${n}`);
 
 // ── 4. MEMORY.MD ─────────────────────────────────────────────────────────────
@@ -171,7 +164,6 @@ check(memCell('Besuche') === String(n), 'MEMORY.MD: Besuche', `MEMORY.MD: Besuch
 check(memCell('Ø Ersparnis/Besuch') === `~${Math.round(st.avg)} €`, 'MEMORY.MD: Ø/Besuch', `MEMORY.MD: Ø/Besuch „${memCell('Ø Ersparnis/Besuch')}“ ≠ ~${Math.round(st.avg)} €`);
 const memHeads = (mem.match(/^#### Besuch \d+:/gm) || []).length;
 check(memHeads === n, `MEMORY.MD: ${n} Besuchsprotokolle`, `MEMORY.MD: ${memHeads} Besuchsprotokolle ≠ ${n}`);
-check(new RegExp(`\\+ ${museums} besucht`).test(mem), 'MEMORY.MD: Museum-Liste „+ N besucht“ (verschiedene Museen)', `MEMORY.MD: „+ ${museums} besucht“ in der Museum-Liste fehlt`);
 
 // ── 5. PERSOENLICHE-NOTIZEN.MD ───────────────────────────────────────────────
 const notes = read('PERSOENLICHE-NOTIZEN.MD');

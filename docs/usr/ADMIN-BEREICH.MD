@@ -14,7 +14,7 @@ Pflegeanleitung für den Betrieb der Seite. Wer darf was, wie werden Daten aktua
 
 ## AKTUELLER STAND
 
-Pflege erfolgt direkt in `index.html` (`VISITS`-Array und Ländersektionen) plus Doku-Abgleich per `tools/check-consistency.mjs`.
+Pflege erfolgt direkt in `index.html` (Arrays `MUSEUMS` und `VISITS`, Tagebuch-Karten) plus Doku-Abgleich per `tools/check-consistency.mjs`.
 
 ---
 
@@ -33,12 +33,12 @@ Kanonische Checkliste: `MEMORY.MD` (Abschnitt „Neuen Besuch hinzufügen“). A
 
 0. `git fetch` und mit `origin/main` vergleichen (ggf. `git pull --ff-only`)
 
-1. **`VISITS`-Eintrag** am **Ende** des Arrays in `index.html` ergänzen (Abschnitt „DATENQUELLE"): `date`, `flag`, `name`, `place`, `cityLabel`, `savings` (ganzzahlig in €; CHF × 1,10 gerundet), `priceLabel`, `dist`, `url`, `lat`/`lng` (offizielle Adresse/GPS prüfen). Daraus entstehen **automatisch**: alle 6 Stat-Karten, Thermometer (Füllhöhe, Bulb, Info-Panel, Prozent, Fußzeile), Header („Letzte Expedition", „Entdeckte Museen"), Footer-Datum, „Bereits besucht"-Eintrag, Leaflet-Pin, Break-Even-Datum. Wiederholungsbesuch eines schon besuchten Museums: gleicher `name` und gleiche `lat`/`lng` wie beim Erstbesuch plus `repeat: true` (zählt in Ersparnis und Besuche, nicht in „Entdeckte Museen“, „Bereits besucht“ und Pins; das Popup des Erstbesuchs zeigt ihn mit; Ländersektion und DATABASE.MD-Tabelle „Besucht“ bleiben unverändert). Optional `mapName` für einen kürzeren Namen im Karten-Popup.
-2. Neues `<div class="visit-card swiss|france|germany">` als **erstes Kind** in `.visit-log` (neueste oben); Datum, Ersparnis-Badge und **`📊 Besucher/Jahr`** (Pflichtfeld, recherchieren) eintragen
-3. Museum aus der Ländersektion (🇨🇭/🇩🇪/🇫🇷) **vollständig entfernen** + Zähler in `.museum-count` −1 (falls dort gelistet)
+1. **Museum in `MUSEUMS`** (Abschnitt „DATENQUELLE“) suchen oder anlegen; für Besuche Pflicht: `lat`/`lng` (offizielle Adresse/GPS prüfen); optional `mapName` für einen kürzeren Namen im Karten-Popup
+2. **`VISITS`-Eintrag** am **Ende** ergänzen: `date`, `museumId`, `savings` (ganzzahlig in €; CHF × 1,10 gerundet). Daraus entstehen **automatisch**: Stat-Karten, Thermometer, Header, Footer-Datum, „Bereits besucht“-Eintrag (das Museum verschwindet aus seiner Ländersektion), Leaflet-Pin, Break-Even-Datum. Wiederholungsbesuch: gleiche `museumId` plus `repeat: true` (zählt in Ersparnis und Besuche, nicht in „Entdeckte Museen“, „Bereits besucht“ und Pins; das Popup des Erstbesuchs zeigt ihn mit).
+3. Neues `<div class="visit-card swiss|france|germany">` als **erstes Kind** in `.visit-log` (neueste oben); Datum, Ersparnis-Badge und **`📊 Besucher/Jahr`** (Pflichtfeld, recherchieren) eintragen
 4. Eintrittspreise: Familienticket vorziehen wenn verfügbar, Kinder-Freieintritte prüfen (siehe EINTRITTSPREISE-LOGIK)
-5. MEMORY.MD (Bilanz + Besuchsprotokoll + Museum-Liste-Zähler), DATABASE.MD (visits-Tabelle, „Besucht“-Tabelle, `savings_summary`, Zeile „Datenstand Besuche“), PERSOENLICHE-NOTIZEN.MD aktualisieren
-6. **`node tools/check-consistency.mjs` ausführen — muss grün sein** (prüft `VISITS`, Tagebuch-Karten, Zähler und Sortierung der Ländersektionen, Doppelungen, DATABASE.MD, MEMORY.MD, PERSOENLICHE-NOTIZEN.MD)
+5. MEMORY.MD (Bilanz + Besuchsprotokoll), DATABASE.MD (visits-Tabelle mit `museum_id`, `savings_summary`, Zeile „Datenstand Besuche“), PERSOENLICHE-NOTIZEN.MD aktualisieren
+6. **`node tools/check-consistency.mjs` ausführen — muss grün sein** (prüft `MUSEUMS` (Schema, IDs, Preise), `VISITS` (Verweise, Reihenfolge), Tagebuch-Karten, DATABASE.MD, MEMORY.MD, PERSOENLICHE-NOTIZEN.MD)
 7. Break-Even-Marker bleibt bei `bottom: 10,32%` (nie ändern!)
 8. GitHub Issue mit `ergebnis:erledigt` schließen
 
@@ -48,23 +48,20 @@ Kanonische Checkliste: `MEMORY.MD` (Abschnitt „Neuen Besuch hinzufügen“). A
 
 Wenn ein Museum nach Recherche oder Besuch bewusst als uninteressant eingestuft wird:
 
-1. `class="museum-item"` → `class="museum-item uninteressant"` setzen
-2. Darstellung: ausgegraut + Badge "— Uninteressant" oben rechts
+1. Im Datensatz in `MUSEUMS` `status: 'uninteressant'` setzen
+2. Darstellung: ausgegraut + Badge "— Uninteressant" oben rechts; erscheint nicht in den Top 20
 3. Signalisiert: bewertet, kein weiterer Handlungsbedarf
 
-> Hinweis: `visited` und `uninteressant` schließen sich aus — nie kombinieren.
+> Hinweis: Besuchte Museen nie als uninteressant markieren (Prüfskript schlägt fehl).
 
 ---
 
 ## NEUES MUSEUM HINZUFÜGEN
 
-1. In `index.html` im richtigen Länder-Abschnitt einfügen
-2. Struktur: `<div class="museum-item">` mit Name, Ort, Preis, Distanz, Web (Vorlage: `docs/adm/ARCHITEKTUR.MD`)
-3. Sortierung beachten: Top 5 nach Preis, Rest nach Distanz
-4. Zähler in `.museum-count` im `.museum-section-header` anpassen
-5. MEMORY.MD Museum-Liste-Zähler aktualisieren
-6. DATABASE.MD ergänzen
-7. `node tools/check-consistency.mjs` ausführen (prüft Zähler und Sortierung)
+1. Datensatz in `MUSEUMS` ergänzen: freie `id` (`CH-|DE-|FR-NNN`), `flag`, `name`, `city` (nur Ort), `dist`, `url`
+2. Preis für 2 Erw. + 2 Kinder: `price { amount, currency, eur, approx, basis, source, asOf }`, sonst `free: true` oder `priceNote`
+3. Zähler und Sortierung berechnet die Seite
+4. `node tools/check-consistency.mjs` ausführen
 
 ---
 
@@ -74,7 +71,7 @@ Commit und Push nur auf Anweisung, vorher Checkliste in `AGENTS.md` (Pre-Commit/
 
 ```bash
 node tools/check-consistency.mjs
-git add index.html MEMORY.MD DATABASE.MD PERSOENLICHE-NOTIZEN.MD
+git add index.html MEMORY.MD DATABASE.MD PERSOENLICHE-NOTIZEN.MD   # je nach Änderung
 git commit -m "feat: Besuch N — Museum XY (MUSEUM-ISSUE-00NN, #NN)"
 git pull --rebase && git push
 ```
@@ -88,7 +85,7 @@ git pull --rebase && git push
 - Familienticket wenn verfügbar vorziehen
 - CHF → EUR: Betrag × 1,10 (Kurs: 1 CHF = 1,10 EUR / 1 EUR = 0,91 CHF)
 - Ersparnis = was ohne Pass bezahlt worden wäre
-- ca.-Werte mit `~XX €*` markieren
+- ca.-Werte: `approx: true` (Anzeige `~XX €*`)
 
 ---
 

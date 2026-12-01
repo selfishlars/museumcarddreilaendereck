@@ -41,7 +41,7 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 | `docs/adm/MCP-INFOS.MD` | MCP-Fähigkeitskatalog und Status |
 | `docs/usr/APP-NAVIGATION.MD` | Nutzerorientierte Navigation und Seitenaufbau |
 | `docs/usr/ADMIN-BEREICH.MD` | Admin-Aktionen und Pflegeanleitung |
-| `DATABASE.MD` | Strukturierte Datenbasis (Besuche, Museen, Preise, Distanzen) |
+| `DATABASE.MD` | Strukturierte Datenbasis (Pässe, Besuche, Bilanz, Konventionen); Museumsdaten nur in `index.html` |
 | `PERSOENLICHE-NOTIZEN.MD` | Tagebuch-Gedächtnis: persönliche Erlebnisse, Highlights und Erinnerungen je Museumsbesuch |
 | `tools/check-consistency.mjs` | Konsistenzprüfung `index.html` ↔ Doku (`node tools/check-consistency.mjs`) — vor jedem Commit |
 
@@ -54,7 +54,7 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 3. **Secrets:** Keine Credentials in versionierten Dateien. Zugangsdaten aus 1Password (`~/Projects/werkzeugkiste/docs/1PASSWORD-ZUGRIFF.MD`).
 4. **Dateiformat:** Standard-Dateinamen in GROSSSCHREIBUNG (`DOKU-FORMAT.MD` der Werkzeugkiste).
 5. **Single File:** Die gesamte App ist `index.html` — kein Build, kein Framework.
-6. **Kennzahlen:** Einzige Quelle ist das `VISITS`-Array in `index.html` — Stat-Karten, Thermometer, Header, Pins werden daraus berechnet (nicht von Hand pflegen). Nach jeder Änderung `node tools/check-consistency.mjs` ausführen.
+6. **Datenquelle:** Einzige Quelle sind die Arrays `MUSEUMS` (ein Datensatz je Museum) und `VISITS` (Besuche, verweisen per `museumId`) in `index.html` — Stat-Karten, Thermometer, Header, Museumsliste (Ländersektionen, Zähler, Sortierung, „Bereits besucht“), Top 20 und Pins werden daraus berechnet (nicht von Hand pflegen). Nach jeder Änderung `node tools/check-consistency.mjs` ausführen.
 7. **Break-Even-Marker:** `bottom: 10,32%` (fest, nie ändern!).
 
 ---
@@ -239,31 +239,24 @@ Neueste zuerst.
 
 ---
 
-### Museum-Liste (Übersicht)
+### Museum-Liste
 
-150 Museen gelistet + 10 besucht (von 350+ im Pass; 11 Besuche inkl. Wiederholungsbesuch):
-- 🇨🇭 Schweiz: 36 gelistet (7 besucht: Basler Papiermühle, Museum.BL, Antikenmuseum Basel, Schloss Lenzburg, MUKS Riehen, Fondation Beyeler, Museum Tinguely)
-- 🇩🇪 Deutschland: 62 gelistet
-- 🇫🇷 Frankreich: 52 gelistet (3 besucht: Château HK, Zoo Mulhouse, Écomusée d'Alsace)
-
-**Sortierung:** Top 5 je Land nach Preis (absteigend), Rest nach Distanz (aufsteigend).
-
-**Top 5 Preise der noch nicht besuchten Ziele (ca.-Werte laut `index.html`, Familie 2 Erw. + 2 Kinder):**
-- 🇨🇭 CH: Ballenberg ~108€, Zentrum Paul Klee ~75€, KM Basel ~57€, KM Bern ~53€, Museum für Kommunikation ~53€
-- 🇩🇪 DE: Technoseum ~42€, Fabergé ~38€, Vogtsbauernhof ~34€, Frieder Burda ~28€, Kunsthalle Mannheim ~28€
-- 🇫🇷 FR: Cité Automobile ~48€, Cité du Train ~46€, Saline Royale ~38€, Château de Lichtenberg ~38€, Citadelle Besançon ~36€
+- Alle Museumsdaten stehen im Array `MUSEUMS` in `index.html` (Aufbau: `docs/adm/ARCHITEKTUR.MD`); Zähler, Sortierung und Status „besucht“ berechnet die Seite
+- **Sortierung je Land:** Top 5 nach Preis (absteigend), Rest nach Distanz (aufsteigend)
+- **Neues Museum:** Datensatz in `MUSEUMS` ergänzen (freie ID `CH-|DE-|FR-NNN`), Preis mit `basis`, `source`, `asOf`
+- **Uninteressant:** `status: 'uninteressant'` im Datensatz
 
 ---
 
 ### Neuen Besuch hinzufügen (Checkliste)
 
 0. **Arbeitsstand prüfen:** `git fetch` und mit `origin/main` vergleichen (ggf. `git pull --ff-only`), bevor irgendetwas geändert wird
-1. **`VISITS`-Eintrag** am **Ende** des Arrays in `index.html` (Abschnitt „DATENQUELLE"): `date`, `flag`, `name`, `place`, `cityLabel`, `savings` (ganzzahlig €, CHF × 1,10 gerundet), `priceLabel`, `dist`, `url`, `lat`/`lng`. **Wiederholungsbesuch** eines schon besuchten Museums: gleicher `name` und gleiche `lat`/`lng` wie beim Erstbesuch plus `repeat: true` — zählt in Ersparnis und Besuche, aber nicht in „Entdeckte Museen“, „Bereits besucht“ und Karten-Pins (Popup des Erstbesuchs zeigt ihn mit); Schritt 4 und die DATABASE.MD-Tabelle „Besucht“ entfallen. Optional `mapName` für einen kürzeren Namen im Karten-Popup. Daraus werden **automatisch** erzeugt: die Stat-Karten (außer „Verbleibende Tage“, die aus dem Ablaufdatum berechnet wird), Thermometer (Füllhöhe, Bulb-Label, Info-Panel inkl. Besuche, Prozent, Fußzeile), Header („Letzte Expedition", „Entdeckte Museen"), Footer-Datum, „Bereits besucht"-Eintrag, Leaflet-Pin
-2. Neues `<div class="visit-card swiss|france|germany">` als **erstes** Kind in `.visit-log` (neueste Einträge oben)
-3. **`📊 Besucher/Jahr` recherchieren** und im visit-detail eintragen (Pflichtfeld!)
-4. Museum aus der Ländersektion (🇨🇭/🇩🇪/🇫🇷) **entfernen** + Sektions-Zähler −1 (falls dort gelistet)
+1. **Museum in `MUSEUMS`** (`index.html`, Abschnitt „DATENQUELLE"): Datensatz suchen oder neu anlegen; für Besuche Pflicht: `lat`/`lng` (offizielle Adresse), Preis prüfen; optional `mapName` für einen kürzeren Namen im Karten-Popup
+2. **`VISITS`-Eintrag** am **Ende** des Arrays: `date`, `museumId`, `savings` (ganzzahlig €, CHF × 1,10 gerundet). **Wiederholungsbesuch:** gleiche `museumId` plus `repeat: true` — zählt in Ersparnis und Besuche, aber nicht in „Entdeckte Museen“, „Bereits besucht“ und Karten-Pins (Popup des Erstbesuchs zeigt ihn mit). Daraus werden **automatisch** erzeugt: die Stat-Karten (außer „Verbleibende Tage“, die aus dem Ablaufdatum berechnet wird), Thermometer (Füllhöhe, Bulb-Label, Info-Panel inkl. Besuche, Prozent, Fußzeile), Header („Letzte Expedition", „Entdeckte Museen"), Footer-Datum, „Bereits besucht"-Eintrag (Museum verschwindet aus seiner Ländersektion), Leaflet-Pin
+3. Neues `<div class="visit-card swiss|france|germany">` als **erstes** Kind in `.visit-log` (neueste Einträge oben)
+4. **`📊 Besucher/Jahr` recherchieren** und im visit-detail eintragen (Pflichtfeld!)
 5. **Break-Even-Marker** bleibt bei `bottom: 10,32%` (nie ändern!)
-6. MEMORY.MD (Bilanz-Tabelle, Besuchsprotokoll, Museum-Liste-Zähler), DATABASE.MD (visits-Tabelle, „Besucht“-Tabelle, `savings_summary`-Tabelle und Zeile „Datenstand Besuche“!) und PERSOENLICHE-NOTIZEN.MD aktualisieren
+6. MEMORY.MD (Bilanz-Tabelle, Besuchsprotokoll), DATABASE.MD (visits-Tabelle mit `museum_id`, `savings_summary`-Tabelle und Zeile „Datenstand Besuche“!) und PERSOENLICHE-NOTIZEN.MD aktualisieren
 7. **`node tools/check-consistency.mjs` ausführen — muss grün sein**
 8. GitHub Issue mit `ergebnis:erledigt` schließen
 

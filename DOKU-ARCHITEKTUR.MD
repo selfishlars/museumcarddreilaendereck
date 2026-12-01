@@ -31,7 +31,7 @@ beschreibung: Menschenlesbare Gesamtübersicht der Dokumentationsarchitektur, Zu
 | `AGENTS.md` | Doku | Coding-Conventions, Agent-Regeln | ✅ |
 | `CLAUDE.md` | Pointer | Verweist auf MEMORY.MD etc. | ✅ |
 | `GEMINI.md` | Pointer | Verweist auf MEMORY.MD etc. | ✅ |
-| `DATABASE.MD` | Daten | Strukturierte Museen/Preise/Distanzen | ✅ |
+| `DATABASE.MD` | Daten | Pässe, Besuche, Bilanz, Konventionen (Museumsdaten: `MUSEUMS` in `index.html`) | ✅ |
 | `PERSOENLICHE-NOTIZEN.MD` | Tagebuch | Persönliche Erlebnisse/Highlights je Besuch | ✅ |
 
 ### Root-Ebene (App)
@@ -40,7 +40,7 @@ beschreibung: Menschenlesbare Gesamtübersicht der Dokumentationsarchitektur, Zu
 |-------|-----|-------|--------|
 | `index.html` | App | Gesamte Anwendung (CSS + JS inline) | ✅ |
 | `CNAME` | Config | Custom Domain für GitHub Pages | ✅ |
-| `tools/check-consistency.mjs` | Skript | Konsistenzprüfung index.html ↔ Doku, Zähler und Sortierung der Ländersektionen (Node, ohne Abhängigkeiten) | ✅ |
+| `tools/check-consistency.mjs` | Skript | Konsistenzprüfung `MUSEUMS`/`VISITS` (Schema, Verweise) und index.html ↔ Doku (Node, ohne Abhängigkeiten) | ✅ |
 | `.doku-check` | Config | Ausnahmen für `doku-check` (Eigennamen, Datentabellen) | ✅ |
 
 ### docs/adm/ (Administration)
@@ -66,9 +66,9 @@ beschreibung: Menschenlesbare Gesamtübersicht der Dokumentationsarchitektur, Zu
 MEMORY.MD (Zentrale)
 ├── ~/Projects/werkzeugkiste/REGELWERK.MD → Regeln, Issues, Commit-Checkliste
 ├── AGENTS.md           → Wie Code schreiben
-├── DATABASE.MD         → Datenbasis Besuche, Museen, Preise
+├── DATABASE.MD         → Besuche, Bilanz, Konventionen
 ├── PERSOENLICHE-NOTIZEN.MD → Erlebnisse je Besuch
-├── tools/check-consistency.mjs → Prüft VISITS ↔ Doku (vor Commit)
+├── tools/check-consistency.mjs → Prüft MUSEUMS/VISITS ↔ Doku (vor Commit)
 ├── docs/adm/
 │   ├── ARCHITEKTUR.MD  → Was ist wie gebaut
 │   ├── INFRASTRUKTUR.MD→ Wie deployen / MCP-Setup

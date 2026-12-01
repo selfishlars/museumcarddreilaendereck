@@ -45,8 +45,8 @@ Alles liegt in `.page-wrapper` (Hintergrund: Kompassrosen-Muster als SVG-data-UR
    - `.thermo-section` — Break-Even-Thermometer (0–2.500 €) mit Skala, Röhre, Bulb und Info-Panel
 4. Sektion „Expeditions-Tagebuch“ — `.visit-log` mit `.visit-card.swiss|.france|.germany` (neueste zuerst); letzte Karte ist der Expeditionsstart (Kommentar `<!-- EINTRAG START: Museumspässe erworben -->`, kein Besuch)
 5. `.info-grid` — 4 `.info-card` (Was ist inbegriffen, Nicht inbegriffen, Wichtige Regeln, Preise)
-6. Sektion „Alle Museums-PASS Museen“ — `.museum-grid` mit Untersektionen Besucht, Schweiz, Deutschland, Frankreich
-7. `#top20-section` — Top 20 nächste Ziele (`#top20-list`, JS-generiert aus dem DOM)
+6. Sektion „Alle Museums-PASS Museen“ — `#museum-grid` (leer im HTML, `renderMuseumGrid()` füllt: Besucht, Schweiz, Deutschland, Frankreich)
+7. `#top20-section` — Top 20 nächste Ziele (`#top20-list`, JS-generiert aus `MUSEUMS`)
 8. `<footer class="page-footer">` — Gültigkeitszeitraum, „Zuletzt aktualisiert“ (`#footer-updated`)
 9. `<script>` (inline) — Datenquelle und Logik (siehe JAVASCRIPT-FUNKTIONEN)
 10. `<script src="leaflet.js">` + `<script>` mit Leaflet-IIFE
@@ -78,40 +78,59 @@ Kommentar-Separatoren im CSS:
 
 ---
 
-## MUSEUM-KARTEN-DATENMODELL
+## DATENMODELL MUSEEN
+
+**`MUSEUMS`** — ein Datensatz je Museum, einzige Quelle der Museumsdaten (Reihenfolge im Array beliebig):
+
+| Feld | Pflicht | Bedeutung |
+|------|---------|-----------|
+| `id` | ✅ | `CH-NNN`, `DE-NNN`, `FR-NNN`; Präfix = Land (`COUNTRIES`) |
+| `flag` | ✅ | Flagge, muss zum Land passen |
+| `name` | ✅ | eindeutig |
+| `city` | ✅ | nur Ortsname, ohne Land; `buildTop20()` begrenzt Einträge mit `'Basel'` |
+| `dist` | — | gerundete Straßendistanz in km von der Dummy-Referenzadresse Rheinfelden (Baden); ohne `dist` nicht in Top 20 |
+| `url`, `web` | — | Website; `web` = abweichender Linktext (sonst Domain aus `url`) |
+| `price` | — | `{ amount, currency: 'CHF'\|'EUR', eur, approx, basis, source, asOf }` für 2 Erw. + 2 Kinder; EUR: `amount = eur`, CHF: `eur ≈ amount × 1,10` |
+| `free` | — | `true` = kostenlos (statt `price`) |
+| `priceNote` | — | Freitext statt Preis (`keine Infos`, `je Ausstellung` …) |
+| `status` | — | nur `'uninteressant'`; „besucht“ ergibt sich aus `VISITS` |
+| `lat`, `lng` | für besuchte | WGS84 für den Karten-Pin |
+| `mapName` | — | kürzerer Name im Karten-Popup |
+
+**`COUNTRIES`** — Code, Flagge, Name und Preis-Hinweis je Land in Anzeigereihenfolge.
+
+**Erzeugtes Markup** (`museumItemHtml()`):
 
 ```html
 <div class="museum-item [visited|uninteressant]">
   <div class="museum-name"><span class="museum-flag">🇨🇭</span>Name</div>
-  <div class="museum-city">Ort</div>
+  <div class="museum-city">Ort</div>   <!-- besucht: „Ort, Land“ -->
   <div class="museum-meta"><span class="museum-price">CHF 52 · 57 €</span><span class="museum-dist">📍 13km</span><a class="museum-web" href="URL" target="_blank" rel="noopener">🌐 website.ch</a></div>
 </div>
 ```
 
-- `.visited` = grüner Rahmen + Badge „✓ Besucht“; diese Karten erzeugt nur `renderVisitedList()` aus `VISITS`
-- `.uninteressant` = ausgegraut + Badge „— Uninteressant“; schließt `.visited` aus
-- `.museum-city` = nur Ortsname (ohne Land); `buildTop20()` vergleicht ihn für die Basel-Begrenzung mit `'Basel'`
-- `.museum-price` = Preis für 2 Erw. + 2 Kinder. Formate: `CHF XX · YY €` (CH, umgerechnet × 1,10), `💶 XX €` (recherchiert), `💶 ~XX €*` (ca.-Wert), sonst Freitext (`kostenlos`, `💶 frei`, `💶 keine Infos` …)
-- `.museum-dist` = gerundete Straßendistanz von der ausdrücklich als Dummy markierten Referenzadresse in Rheinfelden (Baden); private Koordinaten werden nicht dokumentiert
+- Preisanzeige (`priceLabel()`): `CHF XX · YY €`, `💶 XX €`, `💶 ~XX €*` (`approx`), `kostenlos`, `💶 <priceNote>`; fehlende Teile (Preis, Distanz, Website) entfallen
+- `.visited` = grüner Rahmen + Badge „✓ Besucht“, nur unter „Bereits besucht“
+- `.uninteressant` = ausgegraut + Badge „— Uninteressant“
 
 ---
 
 ## LÄNDER-ABSCHNITTE
 
-Die Abschnitte stehen ohne eigenen Wrapper direkt in `.museum-grid`, getrennt durch Kommentar-Marker (das Prüfskript nutzt diese Marker):
+`renderMuseumGrid()` erzeugt je Land direkt in `#museum-grid`:
 
 ```html
-<!-- ══ SCHWEIZ ══ -->
 <div class="museum-section-header">🇨🇭 Schweiz <span class="museum-count">36 gelistet</span></div>
 <div class="museum-price-note">* Regelpreise ohne Museums-PASS · 2 Erw. + 2 Kinder … · Angaben ca.</div>
 <!-- .museum-item Karten -->
 ```
 
-Marker: `<!-- ══ BESUCHT ══ -->` (Kopf `#visited-header`, Einträge aus `VISITS`), `<!-- ══ SCHWEIZ ══ -->`, `<!-- ══ DEUTSCHLAND ══ -->`, `<!-- ══ FRANKREICH ══ -->`. Der Zähler in `.museum-count` muss der Anzahl der `.museum-item` des Abschnitts entsprechen.
+Eine Sektion enthält alle nicht besuchten Museen des Landes; der Zähler ist deren Anzahl.
 
-**Sortierung innerhalb jedes Landes:**
-1. Top 5 → absteigend nach Preis (die 5 teuersten)
+**Sortierung (`countryMuseums()`):**
+1. Top 5 → die 5 höchsten Preise in € absteigend (ohne Preis = 0)
 2. Restliche Museen → aufsteigend nach Distanz
+Bei Gleichstand entscheidet die Reihenfolge im Array.
 
 ---
 
@@ -119,12 +138,14 @@ Marker: `<!-- ══ BESUCHT ══ -->` (Kopf `#visited-header`, Einträge aus 
 
 | Funktion/Block | Zweck |
 |----------------|-------|
-| `VISITS` (+ `PASS_COST`, `THERMO_MAX`) | **Einzige Wahrheitsquelle** aller Kennzahlen (Abschnitt DATENQUELLE); chronologisch aufsteigend, neuer Besuch = Eintrag am Ende |
-| `escHtml()`, `fmtDate()`, `fmtDateLong()`, `fmtPct()` | Hilfsfunktionen: HTML-Escape, Datum `TT.MM.JJJJ`, Datum lang („15. November 2026“), Prozent mit Komma |
+| `MUSEUMS`, `VISITS`, `COUNTRIES` (+ `PASS_COST`, `THERMO_MAX`) | **Einzige Wahrheitsquelle** (Abschnitt DATENQUELLE); `VISITS` chronologisch aufsteigend, neuer Besuch = Eintrag am Ende |
+| `escHtml()`, `fmtDate()`, `fmtDateLong()`, `fmtPct()`, `fmtNum()` | Hilfsfunktionen: HTML-Escape, Datum `TT.MM.JJJJ`, Datum lang („15. November 2026“), Prozent mit Komma, Betrag (ganzzahlig oder 2 Nachkommastellen) |
+| `museumById()`, `countryOf()`, `visitedIds()`, `museumEur()`, `priceLabel()` | Datenzugriff: Museum zur ID, Land eines Museums, IDs besuchter Museen, Preis in €, Preisanzeige |
+| `countryMuseums()` | Nicht besuchte Museen eines Landes in Anzeigereihenfolge |
 | `computeStats()` | Summe, Anzahl Besuche, Anzahl verschiedener Museen (`museums`), Netto, Rest bis Break-Even, Ø, Break-Even-Prozent und -Besuch, letzter Besuch |
 | `renderStats()` | Header, Stat-Karten, Thermometer-Beschriftung, Info-Panel, Legende und Footer aus `computeStats()` füllen |
-| `renderVisitedList()` | „Bereits besucht“-Einträge aus `VISITS` (ohne `repeat`) nach `#visited-header` einfügen, neueste zuerst |
-| `buildTop20()` | Alle `.museum-item:not(.visited):not(.uninteressant)` aus dem DOM lesen, Preis in € parsen, sortieren, begrenzen |
+| `museumItemHtml()`, `renderMuseumGrid()` | `#museum-grid` füllen: „Bereits besucht“ (Erstbesuche, neueste zuerst) + Ländersektionen |
+| `buildTop20()` | Nicht besuchte, nicht uninteressante Museen mit Distanz aus `MUSEUMS` sortieren und begrenzen |
 | `renderTop20()` | Top-20-Liste in `#top20-list` schreiben |
 | `updateThermometer()` | Füllhöhe + Farbverlauf von Quecksilber und Bulb setzen |
 | `updateCountdown()` | Verbleibende Tage bis Pass-Ablauf (`#days-remaining`) |
@@ -132,13 +153,11 @@ Marker: `<!-- ══ BESUCHT ══ -->` (Kopf `#visited-header`, Einträge aus 
 
 **Datenquelle (nach jedem Besuch einen Eintrag am Ende von `VISITS` ergänzen):**
 ```javascript
-{ date: 'YYYY-MM-DD', flag: '🇫🇷', name: '…', place: '…', cityLabel: '…', savings: 50,
-  priceLabel: '💶 50 €', dist: 42, url: 'https://…', lat: 47.85, lng: 7.28 }
+{ date: 'YYYY-MM-DD', museumId: 'FR-015', savings: 50 }
 ```
 
-Optionale Felder:
-- `mapName` — kürzerer Name für das Karten-Popup (sonst `name`)
-- `repeat: true` — Wiederholungsbesuch; gleicher `name` und gleiche `lat`/`lng` wie der Erstbesuch. Zählt in Ersparnis und Besuche, nicht in „Entdeckte Museen“, „Bereits besucht“ und Karten-Pins; das Popup des Erstbesuchs listet ihn mit
+- `museumId` verweist auf `MUSEUMS`; das Museum braucht `lat`/`lng`
+- `repeat: true` — Wiederholungsbesuch (gleiche `museumId` wie ein früherer Erstbesuch). Zählt in Ersparnis und Besuche, nicht in „Entdeckte Museen“, „Bereits besucht“ und Karten-Pins; das Popup des Erstbesuchs listet ihn mit
 
 Alle Kennzahlen (Summe, Netto, Ø, Prozent, Zähler, Break-Even-Datum) werden zur Laufzeit daraus berechnet — nirgends von Hand pflegen. Aktuelle Werte: siehe `DATABASE.MD` (`savings_summary`) bzw. die Seite selbst. Konsistenz mit der Doku prüft `node tools/check-consistency.mjs`.
 
@@ -152,8 +171,8 @@ Alle Kennzahlen (Summe, Netto, Ø, Prozent, Zähler, Break-Even-Datum) werden zu
 - Break-Even-Marker: `bottom: 10,32%` (fest, 258/2500*100)
 
 **Top-20-Logik (`buildTop20()`):**
-- Distanz aus `.museum-dist` (Einträge ohne Distanz entfallen)
-- Ersparnis aus `.museum-price`: `CHF XX · YY €` → YY, `💶 XX` → XX, `kostenlos` → 0, sonst unbekannt
+- Kandidaten: nicht besucht, nicht `uninteressant`, mit `dist`
+- Ersparnis: `price.eur`, `free` → 0, sonst unbekannt
 - Sortierung: Distanz aufsteigend, bei Gleichstand Ersparnis absteigend
 - Höchstens 10 Einträge mit Ort `Basel`, insgesamt 20
 
@@ -176,7 +195,7 @@ Alle Kennzahlen (Summe, Netto, Ø, Prozent, Zähler, Break-Even-Datum) werden zu
   if (typeof L === 'undefined') { /* Fallback-Hinweis in #expedition-map */ return; }
   var map = L.map('expedition-map', { center: [47.95, 7.45], zoom: 8, scrollWheelZoom: false });
   L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { ... }).addTo(map);
-  // Pins: VISITS.forEach (ohne repeat) → L.marker([lat, lng], { icon: pinIcon }).bindPopup(...)
+  // Pins: VISITS.forEach (ohne repeat) → museumById(v.museumId) → L.marker([m.lat, m.lng], { icon: pinIcon }).bindPopup(...)
 })();
 </script>
 ```
@@ -186,11 +205,11 @@ Alle Kennzahlen (Summe, Netto, Ø, Prozent, Zähler, Break-Even-Datum) werden zu
 - Rote Kreise (`border-radius:50%`, `background:#c0392b`) = besuchte Museen
 - Goldene Raute (`transform:rotate(45deg)`, `background:#b8860b`) = Heimatbasis Rheinfelden
 
-**Popup je Pin:** Flagge, `mapName`/`name`, Ort, Datum, Ersparnis; beim Break-Even-Besuch „Break-Even erreicht!“; Wiederholungsbesuche als Zusatzzeile „erneut TT.MM.JJJJ · XX € gespart“.
+**Popup je Pin:** Flagge, `mapName`/`name`, Ort (`city`), Datum, Ersparnis; beim Break-Even-Besuch „Break-Even erreicht!“; Wiederholungsbesuche als Zusatzzeile „erneut TT.MM.JJJJ · XX € gespart“.
 
 **Sicherheit/Robustheit:** Leaflet-CSS/JS mit SRI-Hash (`integrity`, `crossorigin`). Lädt Leaflet nicht, zeigt `#expedition-map` einen Fallback-Hinweis statt einer leeren Fläche.
 
-**Koordinaten der Pins (WGS84):** stehen in `VISITS` (`lat`/`lng`, Quelle: offizielle Adresse/GPS-Angabe des Museums). Heimatbasis: Dummy-Pin Rheinfelden (DE) 47.5597 / 7.7959 (bewusst ungenau, Datenschutz).
+**Koordinaten der Pins (WGS84):** stehen in `MUSEUMS` (`lat`/`lng`, Quelle: offizielle Adresse/GPS-Angabe des Museums). Heimatbasis: Dummy-Pin Rheinfelden (DE) 47.5597 / 7.7959 (bewusst ungenau, Datenschutz).
 
 **`scrollWheelZoom: false`** — verhindert, dass die Karte beim Seiten-Scrollen den Zoom übernimmt.
 

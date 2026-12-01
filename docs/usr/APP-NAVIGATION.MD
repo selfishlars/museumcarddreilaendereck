@@ -29,7 +29,7 @@ Single-Page App (`index.html`) mit Leaflet-Karte. Karte und Thermometer stehen i
 | Thermometer | `.thermo-section` | Break-Even-Fortschritts-Anzeige (0–2.500 €) mit Info-Panel |
 | Besuchslogbuch | `.visit-log` | Karten je Besuch (Farbe nach Land, neueste oben), ganz unten der Expeditionsstart |
 | Pass-Infos | `.info-grid` | 4 Info-Karten: Was ist inbegriffen, Nicht inbegriffen, Wichtige Regeln, Preise |
-| Museum-Liste | `.museum-grid` | „Bereits besucht“ (aus `VISITS`), dann Ländersektionen Schweiz, Deutschland, Frankreich |
+| Museum-Liste | `#museum-grid` | JS-generiert aus `MUSEUMS`: „Bereits besucht“, dann Ländersektionen Schweiz, Deutschland, Frankreich |
 | Top 20 | `#top20-section` | JS-generiert: nicht besuchte, nicht als uninteressant markierte Ziele nach Distanz, höchstens 10 aus Basel |
 | Footer | `.page-footer` | Gültigkeitszeitraum, Monat der letzten Aktualisierung |
 

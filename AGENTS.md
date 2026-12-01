@@ -46,7 +46,7 @@ node tools/check-consistency.mjs
 
 - **Kein Framework** — reines HTML/CSS/JS in einer Datei
 - **CSS inline** im `<style>` Block
-- **JavaScript inline** im ersten `<script>` Block: Datenquelle `VISITS` und alle Funktionen (Übersicht: `docs/adm/ARCHITEKTUR.MD`)
+- **JavaScript inline** im ersten `<script>` Block: Datenquelle `MUSEUMS` + `VISITS` und alle Funktionen (Übersicht: `docs/adm/ARCHITEKTUR.MD`)
 - **Leaflet.js 1.9.4** via unpkg CDN — `<script src>` am Ende, danach eigener `<script>` mit IIFE für die Karten-Init
 - **CartoDB Voyager Tiles** (kein API-Key erforderlich)
 - **Google Fonts** via `@import` in CSS
@@ -82,32 +82,24 @@ node tools/check-consistency.mjs
 
 ### HTML Konventionen
 
-**Museum-Karten-Struktur:**
-```html
-<div class="museum-item [visited|uninteressant]">
-  <div class="museum-name"><span class="museum-flag">🇨🇭</span>Name</div>
-  <div class="museum-city">Ort</div>
-  <div class="museum-meta"><span class="museum-price">💶 ~XX €*</span><span class="museum-dist">📍 XXkm</span><a class="museum-web" href="URL" target="_blank" rel="noopener">🌐 website.de</a></div>
-</div>
+**Museumsdaten:** Keine handgeschriebenen `museum-item`-Karten. Jedes Museum ist ein Datensatz im Array `MUSEUMS` (Schema: `docs/adm/ARCHITEKTUR.MD`); `renderMuseumGrid()` erzeugt daraus „Bereits besucht“ und die Ländersektionen mit Zähler und Sortierung. Das Prüfskript schlägt fehl, wenn `museum-item`-Karten im HTML stehen.
+
+```javascript
+{ id: 'CH-004', flag: '🇨🇭', name: 'Kunstmuseum Basel', city: 'Basel', dist: 13, url: 'https://www.kunstmuseumbasel.ch',
+  price: { amount: 52, currency: 'CHF', eur: 57 } }   // optional im Preis: approx, basis, source, asOf
 ```
 
-`museum-city` enthält nur den Ortsnamen (ohne Land); die Top-20-Liste begrenzt Einträge mit Ort `Basel`.
+- `city` = nur Ortsname (ohne Land); die Top-20-Liste begrenzt Einträge mit Ort `Basel`
+- Status „besucht“ ergibt sich aus `VISITS` (`museumId`), nie im Datensatz setzen
+- `status: 'uninteressant'` = bewusst ausgeschlossen (ausgegraut, nicht in Top 20); nie bei besuchten Museen
 
-**Museum-Item Zustands-Klassen:**
+**Darstellung (erzeugt):**
 
 | Klasse | Badge | Bedeutung |
 |--------|-------|-----------|
 | *(keine)* | — | Nicht besucht, noch nicht bewertet |
-| `visited` | `✓ Besucht` (grün) | Besucht mit Museums-PASS — wird nur von `renderVisitedList()` aus `VISITS` erzeugt, nie von Hand setzen |
-| `uninteressant` | `— Uninteressant` (grau) | Bewusst als uninteressant eingestuft — wird ausgegraut dargestellt |
-
-Nur eine Klasse pro Item. `visited` und `uninteressant` schließen sich gegenseitig aus.
-
-**Regel: Besuchte Museen gehören NUR in „Bereits besucht"**
-- Nach einem Besuch: `VISITS`-Eintrag ergänzen — die „Bereits besucht“-Karte entsteht daraus automatisch.
-- Das Museum **vollständig** aus der Ländersektion (🇨🇭/🇩🇪/🇫🇷) entfernen.
-- Sektions-Zähler der betroffenen Ländersektion um 1 reduzieren.
-- Kein Museum darf gleichzeitig in „Bereits besucht" UND in einer Ländersektion stehen.
+| `visited` | `✓ Besucht` (grün) | Besucht — nur unter „Bereits besucht“ |
+| `uninteressant` | `— Uninteressant` (grau) | `status: 'uninteressant'` |
 
 **Besuchs-Karten:**
 ```html
@@ -116,13 +108,7 @@ Nur eine Klasse pro Item. `visited` und `uninteressant` schließen sich gegensei
 </div>
 ```
 
-**Länder-Abschnitte** (ohne Wrapper direkt in `.museum-grid`; die Kommentar-Marker nutzt das Prüfskript):
-```html
-<!-- ══ SCHWEIZ ══ -->
-<div class="museum-section-header">🇨🇭 Schweiz <span class="museum-count">36 gelistet</span></div>
-<div class="museum-price-note">* Regelpreise ohne Museums-PASS · … · Angaben ca.</div>
-<!-- museum-item Karten -->
-```
+**Länder-Abschnitte:** erzeugt aus `COUNTRIES` (Code, Flagge, Name, Preis-Hinweis) — Reihenfolge Schweiz, Deutschland, Frankreich.
 
 ### JavaScript Konventionen
 
@@ -162,11 +148,15 @@ function escHtml(s) {
 
 Vollständige Checkliste: [MEMORY.MD](./MEMORY.MD). Kurzform:
 
-1. Eintrag am **Ende** von `VISITS` (index.html, Abschnitt DATENQUELLE) — alle Kennzahlen, Pins, Header und die „Bereits besucht"-Liste werden daraus berechnet
-2. `<div class="visit-card …">` als erstes Kind in `.visit-log`
-3. Museum aus der Ländersektion entfernen (Zähler −1)
+1. Museum in `MUSEUMS` prüfen bzw. anlegen (`lat`/`lng` Pflicht für Besuche)
+2. Eintrag am **Ende** von `VISITS` (`date`, `museumId`, `savings`) — Kennzahlen, Pins, Header, „Bereits besucht“ und Ländersektionen werden daraus berechnet
+3. `<div class="visit-card …">` als erstes Kind in `.visit-log`
 4. Doku aktualisieren (MEMORY.MD, DATABASE.MD, PERSOENLICHE-NOTIZEN.MD)
 5. `node tools/check-consistency.mjs` muss grün sein
+
+### Neues Museum / Preis ändern
+
+Nur den Datensatz in `MUSEUMS` ändern (Preis mit `basis`, `source`, `asOf`), dann `node tools/check-consistency.mjs`.
 
 ### Preise
 
@@ -183,7 +173,7 @@ Vollständige Checkliste: [MEMORY.MD](./MEMORY.MD). Kurzform:
 |-------|-------|---------|
 | `index.html` | Die gesamte App | ✅ |
 | `MEMORY.MD` | KI-Dokumentation | ✅ |
-| `DATABASE.MD` | Strukturierte Daten | ✅ |
+| `DATABASE.MD` | Pässe, Besuche, Bilanz, Konventionen (keine Museumsdaten) | ✅ |
 | `CLAUDE.md` / `GEMINI.md` | Pointer auf MEMORY.MD (KI-Einstieg) | ✅ |
 | `PERSOENLICHE-NOTIZEN.MD` | Erlebnisse je Besuch | ✅ |
 | `tools/check-consistency.mjs` | Konsistenzprüfung index.html ↔ Doku | ✅ |
@@ -200,7 +190,7 @@ Vollständige Checkliste: [MEMORY.MD](./MEMORY.MD). Kurzform:
 - **Kompassrosen:** im Header als Inline-`<svg>`, im Seitenhintergrund (`.page-wrapper`) als SVG-data-URI im CSS
 - **Break-Even Marker**: `258/2500*100` = 10.32% (CSS `bottom`-Wert, nie ändern)
 - **CHF-Wechselkurs**: 1 CHF = 1,10 EUR (einheitlich, in MEMORY.MD und DATABASE.MD dokumentiert)
-- **Neue Besuche in Leaflet-Karte**: Pins entstehen automatisch aus `lat`/`lng` im `VISITS`-Array (Koordinaten aus DATABASE.MD)
+- **Neue Besuche in Leaflet-Karte**: Pins entstehen automatisch aus `lat`/`lng` des Museums in `MUSEUMS`
 
 ## PFLEGE-REGELN DES PROJEKTS
 
@@ -218,9 +208,9 @@ Allgemeine Regeln (Pflichtlektüre, Vor-Commit-Prüfung) stehen im Regelwerk `~/
 | `docs/adm/MCP-INFOS.MD` | Bei MCP-Status-Änderungen | Install/Remove/Update eines MCP |
 | `docs/usr/APP-NAVIGATION.MD` | Bei UI-Änderungen | Neue Sektion, Layout-Änderung |
 | `docs/usr/ADMIN-BEREICH.MD` | Bei Pflege-Prozess-Änderungen | Neue Checklisten-Schritte |
-| `DATABASE.MD` | Bei neuen Museen/Preisen | Recherche, neue Einträge |
+| `DATABASE.MD` | Bei neuem Besuch | visits, `savings_summary`, Datenstand |
 | `DOKU-ARCHITEKTUR.MD` | Bei Struktur-Änderungen | Neue Dateien hinzugefügt |
-| `tools/check-consistency.mjs` | Bei neuen Kennzahlen/Doku-Feldern | Neue Tabelle/Kennzahl, die mit `VISITS` übereinstimmen muss |
+| `tools/check-consistency.mjs` | Bei neuen Kennzahlen/Doku-Feldern/Datenfeldern | Neues Feld in `MUSEUMS`/`VISITS`, neue Tabelle/Kennzahl |
 
 ---
 
@@ -228,9 +218,9 @@ Allgemeine Regeln (Pflichtlektüre, Vor-Commit-Prüfung) stehen im Regelwerk `~/
 
 | Wenn X geändert wird… | …dann diese Dateien aktualisieren |
 |-----------------------|----------------------------------|
-| Neuer Museum-Besuch | MEMORY.MD (Bilanz, Protokoll), index.html, DATABASE.MD (visits + `savings_summary`), PERSOENLICHE-NOTIZEN.MD |
-| Neues Museum zur Liste | index.html, DATABASE.MD |
-| Kennzahlen/Thermometer | `VISITS` in index.html (einzige Quelle), MEMORY.MD (Bilanz), DATABASE.MD (`savings_summary`) — Abgleich per `tools/check-consistency.mjs` |
+| Neuer Museum-Besuch | index.html (`MUSEUMS`, `VISITS`, Tagebuch-Karte), MEMORY.MD (Bilanz, Protokoll), DATABASE.MD (visits + `savings_summary`), PERSOENLICHE-NOTIZEN.MD |
+| Neues Museum / Preis | index.html (`MUSEUMS`) |
+| Kennzahlen/Thermometer | `VISITS` + `MUSEUMS` in index.html (einzige Quelle), MEMORY.MD (Bilanz), DATABASE.MD (`savings_summary`) — Abgleich per `tools/check-consistency.mjs` |
 | MCP-Server | docs/adm/INFRASTRUKTUR.MD, docs/adm/MCP-INFOS.MD |
 | Neue Doku-Datei | DOKU-ARCHITEKTUR.MD, MEMORY.MD (Routing-Tabelle) |
 | Issue-Tracking-Wechsel | MEMORY.MD, `~/Projects/werkzeugkiste/REGELWERK.MD`, DOKU-ARCHITEKTUR.MD |
