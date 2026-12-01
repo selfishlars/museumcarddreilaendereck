@@ -23,20 +23,22 @@ Pflege erfolgt direkt in `index.html` (`VISITS`-Array und Ländersektionen) plus
 | Rolle | Zugriff | Methode |
 |-------|---------|---------|
 | Inhaber | Vollzugriff | GitHub-Account selfishlars |
-| KI-Agent | Lesen + Schreiben per PR/Commit | git + gh CLI |
+| KI-Agent | Lesen frei; Ändern, Commit und Push nur auf Anweisung | git + gh CLI |
 
 ---
 
 ## NEUEN BESUCH HINZUFÜGEN
 
-Vollständige Checkliste (auch in MEMORY.MD). Seit MUSEUM-ISSUE-0023 werden alle Kennzahlen aus **einer** Datenquelle berechnet:
+Kanonische Checkliste: `MEMORY.MD` (Abschnitt „Neuen Besuch hinzufügen“). Alle Kennzahlen werden aus **einer** Datenquelle berechnet:
 
-1. **`VISITS`-Eintrag** am **Ende** des Arrays in `index.html` ergänzen (Abschnitt „DATENQUELLE"): `date`, `flag`, `name`, `place`, `cityLabel`, `savings` (ganzzahlig in €; CHF × 1,10 gerundet), `priceLabel`, `dist`, `url`, `lat`/`lng` (offizielle Adresse/GPS prüfen). Daraus entstehen **automatisch**: alle 6 Stat-Karten, Thermometer (Füllhöhe, Bulb, Info-Panel, Prozent, Fußzeile), Header („Letzte Expedition", „Entdeckte Museen"), Footer-Datum, „Bereits besucht"-Eintrag, Leaflet-Pin, Break-Even-Datum. Wiederholungsbesuch eines schon besuchten Museums: gleicher `name` und gleiche `lat`/`lng` wie beim Erstbesuch plus `repeat: true` (zählt in Ersparnis und Besuche, nicht in „Entdeckte Museen“, „Bereits besucht“ und Pins; Ländersektion und DATABASE.MD-Tabelle „Besucht“ bleiben unverändert).
+0. `git fetch` und mit `origin/main` vergleichen (ggf. `git pull --ff-only`)
+
+1. **`VISITS`-Eintrag** am **Ende** des Arrays in `index.html` ergänzen (Abschnitt „DATENQUELLE"): `date`, `flag`, `name`, `place`, `cityLabel`, `savings` (ganzzahlig in €; CHF × 1,10 gerundet), `priceLabel`, `dist`, `url`, `lat`/`lng` (offizielle Adresse/GPS prüfen). Daraus entstehen **automatisch**: alle 6 Stat-Karten, Thermometer (Füllhöhe, Bulb, Info-Panel, Prozent, Fußzeile), Header („Letzte Expedition", „Entdeckte Museen"), Footer-Datum, „Bereits besucht"-Eintrag, Leaflet-Pin, Break-Even-Datum. Wiederholungsbesuch eines schon besuchten Museums: gleicher `name` und gleiche `lat`/`lng` wie beim Erstbesuch plus `repeat: true` (zählt in Ersparnis und Besuche, nicht in „Entdeckte Museen“, „Bereits besucht“ und Pins; das Popup des Erstbesuchs zeigt ihn mit; Ländersektion und DATABASE.MD-Tabelle „Besucht“ bleiben unverändert). Optional `mapName` für einen kürzeren Namen im Karten-Popup.
 2. Neues `<div class="visit-card swiss|france|germany">` als **erstes Kind** in `.visit-log` (neueste oben); Datum, Ersparnis-Badge und **`📊 Besucher/Jahr`** (Pflichtfeld, recherchieren) eintragen
-3. Museum aus der Ländersektion (🇨🇭/🇩🇪/🇫🇷) **vollständig entfernen** + `museum-count`-Zähler −1 (falls dort gelistet)
+3. Museum aus der Ländersektion (🇨🇭/🇩🇪/🇫🇷) **vollständig entfernen** + Zähler in `.museum-count` −1 (falls dort gelistet)
 4. Eintrittspreise: Familienticket vorziehen wenn verfügbar, Kinder-Freieintritte prüfen (siehe EINTRITTSPREISE-LOGIK)
-5. MEMORY.MD (Bilanz + Besuchsprotokoll + Museum-Liste-Zähler), DATABASE.MD (visits-Tabelle **und** `savings_summary`), PERSOENLICHE-NOTIZEN.MD aktualisieren
-6. **`node tools/check-consistency.mjs` ausführen — muss grün sein** (prüft Summe/Netto/Ø/Prozent, Kartenanzahl, Zähler, Doppelungen, Doku-Werte)
+5. MEMORY.MD (Bilanz + Besuchsprotokoll + Museum-Liste-Zähler), DATABASE.MD (visits-Tabelle, „Besucht“-Tabelle, `savings_summary`, Zeile „Datenstand Besuche“), PERSOENLICHE-NOTIZEN.MD aktualisieren
+6. **`node tools/check-consistency.mjs` ausführen — muss grün sein** (prüft `VISITS`, Tagebuch-Karten, Zähler und Sortierung der Ländersektionen, Doppelungen, DATABASE.MD, MEMORY.MD, PERSOENLICHE-NOTIZEN.MD)
 7. Break-Even-Marker bleibt bei `bottom: 10,32%` (nie ändern!)
 8. GitHub Issue mit `ergebnis:erledigt` schließen
 
@@ -57,20 +59,24 @@ Wenn ein Museum nach Recherche oder Besuch bewusst als uninteressant eingestuft 
 ## NEUES MUSEUM HINZUFÜGEN
 
 1. In `index.html` im richtigen Länder-Abschnitt einfügen
-2. Struktur: `<div class="museum-item">` mit Name, Stadt, Preis, Distanz, Web
+2. Struktur: `<div class="museum-item">` mit Name, Ort, Preis, Distanz, Web (Vorlage: `docs/adm/ARCHITEKTUR.MD`)
 3. Sortierung beachten: Top 5 nach Preis, Rest nach Distanz
-4. `count-badge` im Länder-Header anpassen
+4. Zähler in `.museum-count` im `.museum-section-header` anpassen
 5. MEMORY.MD Museum-Liste-Zähler aktualisieren
 6. DATABASE.MD ergänzen
+7. `node tools/check-consistency.mjs` ausführen (prüft Zähler und Sortierung)
 
 ---
 
 ## DEPLOYMENT
 
+Commit und Push nur auf Anweisung, vorher Checkliste in `AGENTS.md` (Pre-Commit/Pre-Push).
+
 ```bash
-git add index.html MEMORY.MD
-git commit -m "feat: neuer Besuch XY"
-git push
+node tools/check-consistency.mjs
+git add index.html MEMORY.MD DATABASE.MD PERSOENLICHE-NOTIZEN.MD
+git commit -m "feat: Besuch N — Museum XY (MUSEUM-ISSUE-00NN, #NN)"
+git pull --rebase && git push
 ```
 → GitHub Pages deployt automatisch (~60 Sekunden)
 

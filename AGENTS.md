@@ -27,16 +27,16 @@ MEMORY.MD ist der Orchestrierungs-Hub dieses Projekts. Dort findest du: Kernrege
 **Es gibt KEIN Build-System und KEIN npm.** Einzige Automatisierung: das abhängigkeitsfreie Prüfskript `tools/check-consistency.mjs`.
 
 ```bash
-# Lokal testen (einfach öffnen)
-open index.html
+# Lokal testen (Server im Projektordner, dann http://localhost:8000)
+python3 -m http.server 8000
 
-# Validieren (optional)
-npx html-validate index.html   # via npm
+# Konsistenz prüfen (Pflicht vor Commit)
+node tools/check-consistency.mjs
 ```
 
 - Keine Linting-Regeln konfiguriert
 - Konsistenzprüfung: `node tools/check-consistency.mjs` (vor jedem Commit, Exit-Code 1 bei Abweichung)
-- Darstellung manuell im Browser testen (lokal z. B. `python3 -m http.server`, `file://` ist im Playwright-MCP gesperrt)
+- Darstellung im Browser testen (lokaler Server, `file://` ist im Playwright-MCP gesperrt)
 
 ---
 
@@ -46,8 +46,8 @@ npx html-validate index.html   # via npm
 
 - **Kein Framework** — reines HTML/CSS/JS in einer Datei
 - **CSS inline** im `<style>` Block
-- **JavaScript inline** im ersten `<script>` Block (`buildTop20`, `renderTop20`, `updateThermometer`, `updateCountdown`)
-- **Leaflet.js 1.9.4** via unpkg CDN — zweiter `<script>` Block am Ende + IIFE für Karten-Init
+- **JavaScript inline** im ersten `<script>` Block: Datenquelle `VISITS` und alle Funktionen (Übersicht: `docs/adm/ARCHITEKTUR.MD`)
+- **Leaflet.js 1.9.4** via unpkg CDN — `<script src>` am Ende, danach eigener `<script>` mit IIFE für die Karten-Init
 - **CartoDB Voyager Tiles** (kein API-Key erforderlich)
 - **Google Fonts** via `@import` in CSS
 
@@ -63,6 +63,7 @@ npx html-validate index.html   # via npm
   --rust: #8b3a2a;
   --forest: #2d4a2d;
   --leather: #6b3a2a;
+  /* vollständige Liste: docs/adm/ARCHITEKTUR.MD */
 }
 ```
 
@@ -75,9 +76,9 @@ npx html-validate index.html   # via npm
 
 **BEM-artige Klassen:**
 - `.section`, `.section-title`, `.section-title .icon`
-- `.museum-item`, `.museum-grid`, `.museum-name`, `.museum-price`
-- `.visit-card`, `.visit-card.swiss`, `.visit-card.france`
-- `.stats-grid`, `.stats-item`, `.stats-value`, `.stats-label`
+- `.museum-item`, `.museum-grid`, `.museum-name`, `.museum-price`, `.museum-section-header`, `.museum-count`
+- `.visit-card`, `.visit-card.swiss`, `.visit-card.france`, `.visit-card.germany`
+- `.stats-grid`, `.stat-card`, `.stat-value`, `.stat-label`, `.stat-sub`
 
 ### HTML Konventionen
 
@@ -85,27 +86,25 @@ npx html-validate index.html   # via npm
 ```html
 <div class="museum-item [visited|uninteressant]">
   <div class="museum-name"><span class="museum-flag">🇨🇭</span>Name</div>
-  <div class="museum-city">Stadt, Land</div>
-  <div class="museum-meta">
-    <span class="museum-price">💶 ~XX €*</span>
-    <span class="museum-dist">📍 XXkm</span>
-    <a class="museum-web" href="URL" target="_blank" rel="noopener">🌐 website.de</a>
-  </div>
+  <div class="museum-city">Ort</div>
+  <div class="museum-meta"><span class="museum-price">💶 ~XX €*</span><span class="museum-dist">📍 XXkm</span><a class="museum-web" href="URL" target="_blank" rel="noopener">🌐 website.de</a></div>
 </div>
 ```
+
+`museum-city` enthält nur den Ortsnamen (ohne Land); die Top-20-Liste begrenzt Einträge mit Ort `Basel`.
 
 **Museum-Item Zustands-Klassen:**
 
 | Klasse | Badge | Bedeutung |
 |--------|-------|-----------|
 | *(keine)* | — | Nicht besucht, noch nicht bewertet |
-| `visited` | `✓ Besucht` (grün) | Besucht mit Museums-PASS |
+| `visited` | `✓ Besucht` (grün) | Besucht mit Museums-PASS — wird nur von `renderVisitedList()` aus `VISITS` erzeugt, nie von Hand setzen |
 | `uninteressant` | `— Uninteressant` (grau) | Bewusst als uninteressant eingestuft — wird ausgegraut dargestellt |
 
 Nur eine Klasse pro Item. `visited` und `uninteressant` schließen sich gegenseitig aus.
 
 **Regel: Besuchte Museen gehören NUR in „Bereits besucht"**
-- Nach einem Besuch: Museum in die `<!-- ══ BESUCHT ══ -->`-Sektion eintragen.
+- Nach einem Besuch: `VISITS`-Eintrag ergänzen — die „Bereits besucht“-Karte entsteht daraus automatisch.
 - Das Museum **vollständig** aus der Ländersektion (🇨🇭/🇩🇪/🇫🇷) entfernen.
 - Sektions-Zähler der betroffenen Ländersektion um 1 reduzieren.
 - Kein Museum darf gleichzeitig in „Bereits besucht" UND in einer Ländersektion stehen.
@@ -117,24 +116,20 @@ Nur eine Klasse pro Item. `visited` und `uninteressant` schließen sich gegensei
 </div>
 ```
 
-**Länder-Abschnitte:**
+**Länder-Abschnitte** (ohne Wrapper direkt in `.museum-grid`; die Kommentar-Marker nutzt das Prüfskript):
 ```html
-<div class="country-section">
-  <div class="country-header">
-    <span class="country-flag">🇨🇭</span>
-    <h3>Schweiz</h3>
-    <span class="count-badge">40 gelistet</span>
-  </div>
-  <p class="museum-price-note">* Angaben ca., Stand Trainingsdaten.</p>
-  <!-- museum-item Karten -->
-</div>
+<!-- ══ SCHWEIZ ══ -->
+<div class="museum-section-header">🇨🇭 Schweiz <span class="museum-count">36 gelistet</span></div>
+<div class="museum-price-note">* Regelpreise ohne Museums-PASS · … · Angaben ca.</div>
+<!-- museum-item Karten -->
 ```
 
 ### JavaScript Konventionen
 
 **Funktionen:**
-- PascalCase für Funktionsnamen: `function buildTop20()`, `function updateCountdown()`
-- Keine Arrow-Functions im globalen Scope
+- camelCase für Funktionsnamen: `function buildTop20()`, `function updateCountdown()`
+- Funktionsdeklarationen im globalen Scope, Arrow-Functions nur innerhalb von Funktionen (Callbacks)
+- Leaflet-IIFE in ES5-Stil (`var`, `function`)
 - `const` für unveränderliche Werte, `let` für mutable
 
 **Strings:**
@@ -146,10 +141,10 @@ Nur eine Klasse pro Item. `visited` und `uninteressant` schließen sich gegensei
 - `document.querySelectorAll()` für Listen
 - Immer auf `null` prüfen: `if (el) { ... }`
 
-**Escape-Funktion:**
+**Escape-Funktion** (global, für alle aus Daten erzeugten HTML-Teile):
 ```javascript
-function esc(s) {
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function escHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 ```
 
@@ -189,8 +184,10 @@ Vollständige Checkliste: [MEMORY.MD](./MEMORY.MD). Kurzform:
 | `index.html` | Die gesamte App | ✅ |
 | `MEMORY.MD` | KI-Dokumentation | ✅ |
 | `DATABASE.MD` | Strukturierte Daten | ✅ |
-| `CLAUDE.md` / `GEMINI.md` | Pointer auf MEMORY.MD (KI-Einstieg) | ✅ (das `.gitignore`-Muster `CLAUDE.md` greift wegen der Großschreibung nicht) |
+| `CLAUDE.md` / `GEMINI.md` | Pointer auf MEMORY.MD (KI-Einstieg) | ✅ |
+| `PERSOENLICHE-NOTIZEN.MD` | Erlebnisse je Besuch | ✅ |
 | `tools/check-consistency.mjs` | Konsistenzprüfung index.html ↔ Doku | ✅ |
+| `.doku-check` | Ausnahmen für `doku-check` | ✅ |
 | `.claude/` | Claude Code Config | ❌ (gitignored) |
 
 ---
@@ -200,7 +197,7 @@ Vollständige Checkliste: [MEMORY.MD](./MEMORY.MD). Kurzform:
 - **Keine ES Modules** — alles inline (außer Leaflet via CDN)
 - **Google Fonts** können offline fehlen (Design-Approximation nötig)
 - **Leaflet-Karte** benötigt Internetzugang (CDN + Tile-Server) — offline nicht verfügbar
-- **SVG-Decorators** (Kompassrose im Header) inline als data-URI im CSS-Hintergrund
+- **Kompassrosen:** im Header als Inline-`<svg>`, im Seitenhintergrund (`.page-wrapper`) als SVG-data-URI im CSS
 - **Break-Even Marker**: `258/2500*100` = 10.32% (CSS `bottom`-Wert, nie ändern)
 - **CHF-Wechselkurs**: 1 CHF = 1,10 EUR (einheitlich, in MEMORY.MD und DATABASE.MD dokumentiert)
 - **Neue Besuche in Leaflet-Karte**: Pins entstehen automatisch aus `lat`/`lng` im `VISITS`-Array (Koordinaten aus DATABASE.MD)

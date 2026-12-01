@@ -14,7 +14,7 @@ Nutzerorientierter Überblick: Wie ist die Seite aufgebaut, was sieht der Nutzer
 
 ## AKTUELLER STAND
 
-Single-Page App (`index.html`) mit Leaflet-Karte.
+Single-Page App (`index.html`) mit Leaflet-Karte. Karte und Thermometer stehen in derselben Sektion wie das Bilanz-Dashboard.
 
 ---
 
@@ -22,16 +22,16 @@ Single-Page App (`index.html`) mit Leaflet-Karte.
 
 | Abschnitt | CSS-Klasse / ID | Was ist hier |
 |-----------|----------------|--------------|
-| Header | `.page-header` | Titel, Pass-Metadaten, Kompassrose-Deko |
+| Header | `.page-header` | Titel, Expeditionsbeginn, letzte Expedition, Gültigkeit, Expediteure, Anzahl entdeckter Museen, Kompassrosen |
 | Pass-Karten | `.pass-holders` | Anon 1 & Anon 2 |
-| Bilanz-Dashboard | `.stats-grid` | Gesamtersparnis, Netto-Ersparnis, Besuche, Break-Even-% |
+| Bilanz-Dashboard | `.stats-grid` | 6 Karten: Bisher gespart, Break-Even, Netto-Ersparnis, Museen besucht, Verbleibende Tage, Ø Ersparnis/Besuch |
 | Karte | `.map-section` > `#expedition-map` | **Interaktive Leaflet/OSM-Karte** mit klickbaren Pins |
-| Thermometer | `.thermo-section` | Break-Even-Fortschritts-Anzeige (0–2500€) |
-| Besuchslogbuch | `.visit-log` | Karten je Besuch (Farbe nach Land, neueste oben) |
-| Pass-Infos | `.info-grid` | 4 Info-Karten zum Museums-PASS |
-| Museum-Liste | `.museum-grid` | Ländersektionen (gelistete Ziele) plus „Bereits besucht“ aus `VISITS` |
-| Top 20 | `#top20-section` | JS-generiert: nächste Ziele nach Distanz |
-| Footer | `<footer>` | Impressum-ähnlich, Links |
+| Thermometer | `.thermo-section` | Break-Even-Fortschritts-Anzeige (0–2.500 €) mit Info-Panel |
+| Besuchslogbuch | `.visit-log` | Karten je Besuch (Farbe nach Land, neueste oben), ganz unten der Expeditionsstart |
+| Pass-Infos | `.info-grid` | 4 Info-Karten: Was ist inbegriffen, Nicht inbegriffen, Wichtige Regeln, Preise |
+| Museum-Liste | `.museum-grid` | „Bereits besucht“ (aus `VISITS`), dann Ländersektionen Schweiz, Deutschland, Frankreich |
+| Top 20 | `#top20-section` | JS-generiert: nicht besuchte, nicht als uninteressant markierte Ziele nach Distanz, höchstens 10 aus Basel |
+| Footer | `.page-footer` | Gültigkeitszeitraum, Monat der letzten Aktualisierung |
 
 ---
 
@@ -40,7 +40,8 @@ Single-Page App (`index.html`) mit Leaflet-Karte.
 1. **Überblick** → Header + Stats-Grid zeigt aktuellen Stand auf einen Blick
 2. **Fortschritt** → Thermometer zeigt visuell wie weit bis Break-Even
 3. **Vergangene Besuche** → Visit-Log mit Details je Besuch
-4. **Planung** → Museum-Grid nach Distanz und Preis sortiert
+4. **Planung** → Museum-Grid je Land (Top 5 nach Preis, Rest nach Distanz) und Top-20-Liste nach Distanz
+5. **Karte** → Pins der besuchten Museen; Popup mit Datum, Ersparnis und ggf. Wiederholungsbesuch
 
 ---
 
@@ -48,14 +49,16 @@ Single-Page App (`index.html`) mit Leaflet-Karte.
 
 - Kugel unten = 0 € gespart
 - Rote Füllung = unter Break-Even (258 €)
-- Grüne Füllung = über Break-Even
+- Grüne Füllung = Break-Even erreicht
 - Marker bei 10,32% = Break-Even-Linie
 
 ---
 
 ## MUSEUM-GRID NUTZER-LOGIK
 
-- Besuchte Museen: goldener Rahmen (`.visited`)
+- Besuchte Museen: grüner Rahmen mit Badge „✓ Besucht“ (`.visited`), nur unter „Bereits besucht“
+- Bewusst ausgeschlossene Museen: ausgegraut mit Badge „— Uninteressant“ (`.uninteressant`)
 - Preis = was 2 Erw. + 2 Kinder ohne Pass zahlen würden
+- `CHF XX · YY €` = Schweizer Preis, umgerechnet mit 1 CHF = 1,10 €
 - `~XX €*` = ca.-Wert (vor Besuch prüfen)
 - Sortierung je Land: Top 5 teuerste zuerst, dann nach Distanz

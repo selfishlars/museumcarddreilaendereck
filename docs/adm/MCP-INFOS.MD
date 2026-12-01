@@ -14,20 +14,21 @@ MCP-Katalog und Betriebsstatus. Referenz für alle MCP-Server im Projekt.
 
 ## STATUS
 
-- **Aktive MCP-Server im aktuellen Projekt:** Alle Standard-MCPs (siehe unten)
-- Hinweis: Auch wenn einzelne MCPs nicht aktiv sind, gilt der folgende Katalog als Referenz.
+Tatsächlich verfügbar in Claude Code auf aihomelab1 (Prüfung: `claude mcp list`):
 
 | MCP-Server | Status | Zweck |
 |------------|--------|-------|
-| notebooklm-mcp | ✅ Aktiv | Notebook-basierte Recherche/Q&A |
-| context7 | ✅ Aktiv | Framework-/Library-Dokumentation |
-| firecrawl | ✅ Aktiv | Web-Scraping, Mapping, Crawl |
-| github | ✅ Aktiv | GitHub Issues, PRs, Repos |
-| playwright | ✅ Aktiv | Browser-Automation, UI-Checks |
-| postgres | ✅ Aktiv | PostgreSQL-Zugriff |
-| sequential-thinking | ✅ Aktiv | Strukturierte Problemanalyse |
-| sharp | ✅ Aktiv | Bildverarbeitung |
-| tavily | ✅ Aktiv | Websuche/Extraktion |
+| context7 | ✅ Aktiv (Plugin) | Framework-/Library-Dokumentation |
+| playwright | ✅ Aktiv (Plugin) | Browser-Automation, UI-Checks der Seite |
+| notebooklm-mcp | ⚪ nicht registriert — CLI `nlm` installiert, Nutzung über Skill `notebooklm-research` | Notebook-basierte Recherche/Q&A |
+| firecrawl | ⚪ nicht eingerichtet | Web-Scraping, Mapping, Crawl |
+| github | ⚪ nicht eingerichtet — GitHub über `gh` | GitHub Issues, PRs, Repos |
+| postgres | ⚪ nicht eingerichtet | PostgreSQL-Zugriff |
+| sequential-thinking | ⚪ nicht eingerichtet | Strukturierte Problemanalyse |
+| sharp | ⚪ nicht eingerichtet | Bildverarbeitung |
+| tavily | ⚪ nicht eingerichtet | Websuche/Extraktion |
+
+Der Katalog unten dient als Referenz für die Einrichtung. Einrichten nur nach Freigabe des Users.
 
 ---
 
@@ -35,18 +36,19 @@ MCP-Katalog und Betriebsstatus. Referenz für alle MCP-Server im Projekt.
 
 ### notebooklm-mcp
 - **Kurzbeschreibung:** NotebookLM-Zugriff für notebook-basierte Recherche und Q&A (35+ Tools).
-- **Installiert:** v0.9.6 via pipx (`jacob-bd/notebooklm-mcp-cli`)
+- **Installiert:** via pipx (`jacob-bd/notebooklm-mcp-cli`), CLI `nlm`
 - **Installation:**
   ```bash
   pipx install notebooklm-mcp-cli
-  claude mcp add notebooklm /home/selfish/.local/bin/notebooklm-mcp
+  claude mcp add notebooklm ~/.local/bin/notebooklm-mcp
   nlm login
   ```
 - **Auth:** Cookie-basiert — bei Ablauf `nlm login` erneut ausführen.
 
 ### context7
 - **Kurzbeschreibung:** Aktuelle Framework-/Library-Dokumentation mit konkreten API-Beispielen.
-- **Installation:**
+- **Einrichtung:** als Claude-Code-Plugin `context7`
+- **Alternativ:**
   ```bash
   claude mcp add context7 -s user -- npx -y @upstash/context7-mcp
   ```
@@ -70,7 +72,8 @@ MCP-Katalog und Betriebsstatus. Referenz für alle MCP-Server im Projekt.
 
 ### playwright
 - **Kurzbeschreibung:** Browser-Automation für UI-Checks, Navigation, Formtests und Screenshots.
-- **Installation:**
+- **Einrichtung:** als Claude-Code-Plugin `playwright`; `file://` ist gesperrt, lokal per `python3 -m http.server` testen
+- **Alternativ:**
   ```bash
   claude mcp add playwright -s user -- npx -y @playwright/mcp --browser chromium
   ```
@@ -110,7 +113,7 @@ MCP-Katalog und Betriebsstatus. Referenz für alle MCP-Server im Projekt.
 
 ```bash
 claude mcp list                  # Alle registrierten MCPs anzeigen
-opencode mcp list                # (falls OpenCode genutzt)
+nlm --version                    # NotebookLM-CLI vorhanden?
 ```
 
-Bei Auth-Servern (GitHub, NotebookLM, Tavily, Firecrawl): Token/Login prüfen, dann erneut testen.
+Bei Auth-Diensten (NotebookLM, ggf. GitHub, Tavily, Firecrawl): Token/Login prüfen, dann erneut testen.

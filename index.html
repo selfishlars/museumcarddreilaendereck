@@ -3393,10 +3393,6 @@
       return;
     }
 
-    function esc(s) {
-      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-
     list.innerHTML = items.map((item, i) => {
       let savingsHtml = '';
       if (item.savings === 0) {
@@ -3405,13 +3401,13 @@
         savingsHtml = ` · <strong>${Math.round(item.savings)} € Ersparnis</strong>`;
       }
       const linkHtml = item.href
-        ? `<a class="top20-link" href="${esc(item.href)}" target="_blank" rel="noopener">${esc(item.webText)}</a>`
+        ? `<a class="top20-link" href="${escHtml(item.href)}" target="_blank" rel="noopener">${escHtml(item.webText)}</a>`
         : '';
       return `<div class="top20-item">
         <span class="top20-rank">${i + 1}</span>
         <div class="top20-info">
-          <div class="top20-name">${esc(item.flag)}${esc(item.name)}</div>
-          <div class="top20-meta">${esc(item.city)} · 📍 ${item.dist} km${savingsHtml}</div>
+          <div class="top20-name">${escHtml(item.flag)}${escHtml(item.name)}</div>
+          <div class="top20-meta">${escHtml(item.city)} · 📍 ${item.dist} km${savingsHtml}</div>
           ${linkHtml}
         </div>
       </div>`;

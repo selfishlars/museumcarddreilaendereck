@@ -31,36 +31,36 @@ Statische Seite auf GitHub Pages mit eigener Domain (`CNAME`); Deploy per `git p
 
 **Deploy-Fluss:**
 ```bash
+node tools/check-consistency.mjs
 git add index.html MEMORY.MD   # (+ ggf. weitere)
-git commit -m "feat: ..."
-git push
+git commit -m "feat: ... (MUSEUM-ISSUE-00NN, #NN)"
+git pull --rebase && git push
 # → GitHub Pages deployt automatisch (~30–90 Sekunden)
 ```
 
+Commit und Push nur auf Anweisung; vorher Checkliste in `AGENTS.md`.
+
 ---
 
-## MCP-SERVER: NOTEBOOKLM
+## NOTEBOOKLM (CLI)
 
-→ Details in [MCP-INFOS.MD](./MCP-INFOS.MD)
+→ Status und weitere Dienste: [MCP-INFOS.MD](./MCP-INFOS.MD)
 
 | Eigenschaft | Detail |
 |-------------|--------|
-| Implementierung | `jacob-bd/notebooklm-mcp-cli` v0.9.6 |
-| Installiert | via pipx |
-| Status | ✅ Vollständig eingerichtet |
+| Implementierung | `jacob-bd/notebooklm-mcp-cli` (Paket `notebooklm-mcp-cli`) |
+| Installiert | via pipx; Befehle `nlm` und `notebooklm-mcp` in `~/.local/bin` |
+| Nutzung | CLI `nlm` (Skill `notebooklm-research`); als MCP-Server in Claude Code nicht registriert |
 
 **Auth-Wartung:**
 ```bash
 nlm login          # Login erneuern falls Cookies abgelaufen
 ```
-Cookies typischerweise nach einigen Wochen ablaufen.
-
-**MCP-Konfiguration:** Eingetragen in `~/.claude.json` (global, nicht projektlokal).
+Cookies laufen typischerweise nach einigen Wochen ab.
 
 **Rückbau falls nötig:**
 ```bash
 pipx uninstall notebooklm-mcp-cli
-claude mcp remove notebooklm
 ```
 
 ---
@@ -79,7 +79,7 @@ Zweck: Dediziertes Konto für KI-Automation & MCP-Dienste (NotebookLM).
 | Leaflet CSS | unpkg.com/leaflet@1.9.4 | Karten-Stylesheet | Karte unsichtbar, Rest der Seite funktioniert |
 | Leaflet JS | unpkg.com/leaflet@1.9.4 | Karten-Logik | Karte leer, Rest der Seite funktioniert |
 | CartoDB Tiles | basemaps.cartocdn.com | Kartenkacheln | Karte grau/leer |
-| Google Fonts | fonts.googleapis.com | Schriftarten | Browser-Fallback (Georgia, serif) |
+| Google Fonts | fonts.googleapis.com | Schriftarten | Browser-Fallback (serif bzw. monospace, teils Georgia) |
 
 ---
 

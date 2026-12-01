@@ -116,7 +116,7 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 
 **Thermometer-Aufbau:**
 - Kugel (Bulb) = Basis (0 €) — wird via JS dynamisch mit eingefärbt (rot/grün, passend zum Quecksilber)
-- Röhrchen (Tube) = 500px Höhe, Skala 0€ (unten) bis 2500€ (oben)
+- Röhrchen (Tube) = 500px Höhe (mobil 360px), Skala 0€ (unten) bis 2500€ (oben)
 - Break-Even-Marker = 258€ = 10,32% der Röhrchenhöhe (fest)
 
 **Füllstandsberechnung:**
@@ -132,6 +132,8 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 ---
 
 ### Besuchsprotokoll
+
+Neueste zuerst.
 
 #### Besuch 11: Château du Haut-Kœnigsbourg (Wiederholungsbesuch)
 - **Datum:** 15.11.2026
@@ -171,40 +173,6 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 - **Highlights:** Tolles gemeinsames Picknick mit Oma und Opa; Streichelzoo für die Kinder; die beiden Wölfe aus nächster Nähe für Anon 1 und Anon 2
 - **Homepage:** https://www.zoo-mulhouse.com
 
-#### Besuch 1: Château du Haut-Kœnigsbourg
-- **Datum:** 07.03.2026
-- **Ort:** Château du Haut-Kœnigsbourg, 67600 Orschwiller, Elsass, Frankreich
-- **Besucher:** Anon 1, Anon 2, Kind 1, Kind 2
-- **Regulärer Eintritt:** 14 € / Erw., Kinder unter 18 frei
-- **Ersparnis:** 2 × 14 € = **28 €**
-- **Homepage:** https://www.haut-koenigsbourg.fr
-
-#### Besuch 2: Basler Papiermühle
-- **Datum:** 22.03.2026
-- **Ort:** Basler Papiermühle, St. Alban-Tal 37, 4052 Basel, Schweiz
-- **Besucher:** Anon 1, Anon 2, Kind 1, Kind 2
-- **Regulärer Eintritt:** 2 Erw. + 2 Kinder = 56 CHF ≈ 62 € (1 CHF = 1,10 EUR)
-- **Ersparnis:** **56 CHF ≈ 62 €**
-- **Homepage:** https://www.papiermuseum.ch
-
-#### Besuch 3: Museum.BL
-- **Datum:** 12.04.2026
-- **Ort:** Museum.BL, Zeughausplatz 28, 4410 Liestal, Schweiz
-- **Besucher:** Anon 1, Anon 2, Kind 1, Kind 2
-- **Regulärer Eintritt:** 2 Erw. = 16 CHF, Kinder frei
-- **Ersparnis:** **16 CHF ≈ 18 €**
-- **Homepage:** https://museum.bl.ch
-
-#### Besuch 4: Antikenmuseum Basel und Sammlung Ludwig
-- **Datum:** 26.04.2026
-- **Ort:** St. Alban-Graben 5, 4051 Basel, Kanton Basel-Stadt, Schweiz
-- **Besucher:** Anon 1, Anon 2, Kind 1, Kind 2
-- **Regulärer Eintritt:** 2 Erw. = 24 CHF, Kinder unter 13 frei
-- **Ersparnis:** **24 CHF ≈ 26 €**
-- **Highlight:** Ägypten-Ausstellung (Mumien, Sarkophage)
-- **Einschätzung:** Wenig kindergerecht, kaum Interaktivität — eher für Erwachsene
-- **Homepage:** https://www.antikenmuseumbasel.ch
-
 #### Besuch 7: Fondation Beyeler 🏆 BREAK-EVEN
 - **Datum:** 19.07.2026 (2. Museum am selben Tag, direkt nach dem MUKS)
 - **Ort:** Fondation Beyeler, Baselstrasse 101, 4125 Riehen, Kanton Basel-Stadt, Schweiz
@@ -235,6 +203,40 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 - **Einschätzung:** Sehr familienfreundlich; Ärgernis: penible Mitarbeiterin verbot Wasserspritzpistolen am superheißen Sommertag
 - **Homepage:** https://www.schloss-lenzburg.ch
 
+#### Besuch 4: Antikenmuseum Basel und Sammlung Ludwig
+- **Datum:** 26.04.2026
+- **Ort:** St. Alban-Graben 5, 4051 Basel, Kanton Basel-Stadt, Schweiz
+- **Besucher:** Anon 1, Anon 2, Kind 1, Kind 2
+- **Regulärer Eintritt:** 2 Erw. = 24 CHF, Kinder unter 13 frei
+- **Ersparnis:** **24 CHF ≈ 26 €**
+- **Highlight:** Ägypten-Ausstellung (Mumien, Sarkophage)
+- **Einschätzung:** Wenig kindergerecht, kaum Interaktivität — eher für Erwachsene
+- **Homepage:** https://www.antikenmuseumbasel.ch
+
+#### Besuch 3: Museum.BL
+- **Datum:** 12.04.2026
+- **Ort:** Museum.BL, Zeughausplatz 28, 4410 Liestal, Schweiz
+- **Besucher:** Anon 1, Anon 2, Kind 1, Kind 2
+- **Regulärer Eintritt:** 2 Erw. = 16 CHF, Kinder frei
+- **Ersparnis:** **16 CHF ≈ 18 €**
+- **Homepage:** https://museum.bl.ch
+
+#### Besuch 2: Basler Papiermühle
+- **Datum:** 22.03.2026
+- **Ort:** Basler Papiermühle, St. Alban-Tal 37, 4052 Basel, Schweiz
+- **Besucher:** Anon 1, Anon 2, Kind 1, Kind 2
+- **Regulärer Eintritt:** 2 Erw. + 2 Kinder = 56 CHF ≈ 62 € (1 CHF = 1,10 EUR)
+- **Ersparnis:** **56 CHF ≈ 62 €**
+- **Homepage:** https://www.papiermuseum.ch
+
+#### Besuch 1: Château du Haut-Kœnigsbourg
+- **Datum:** 07.03.2026
+- **Ort:** Château du Haut-Kœnigsbourg, 67600 Orschwiller, Elsass, Frankreich
+- **Besucher:** Anon 1, Anon 2, Kind 1, Kind 2
+- **Regulärer Eintritt:** 14 € / Erw., Kinder unter 18 frei
+- **Ersparnis:** 2 × 14 € = **28 €**
+- **Homepage:** https://www.haut-koenigsbourg.fr
+
 ---
 
 ### Museum-Liste (Übersicht)
@@ -256,12 +258,12 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 ### Neuen Besuch hinzufügen (Checkliste)
 
 0. **Arbeitsstand prüfen:** `git fetch` und mit `origin/main` vergleichen (ggf. `git pull --ff-only`), bevor irgendetwas geändert wird
-1. **`VISITS`-Eintrag** am **Ende** des Arrays in `index.html` (Abschnitt „DATENQUELLE"): `date`, `flag`, `name`, `place`, `cityLabel`, `savings` (ganzzahlig €, CHF × 1,10 gerundet), `priceLabel`, `dist`, `url`, `lat`/`lng`. **Wiederholungsbesuch** eines schon besuchten Museums: gleicher `name` und gleiche `lat`/`lng` wie beim Erstbesuch plus `repeat: true` — zählt in Ersparnis und Besuche, aber nicht in „Entdeckte Museen“, „Bereits besucht“ und Karten-Pins (Popup des Erstbesuchs zeigt ihn mit); Schritte 4 und die DATABASE.MD-Tabelle „Besucht“ entfallen. Daraus werden **automatisch** erzeugt: alle 6 Stat-Karten, Thermometer (Füllhöhe, Bulb-Label, Info-Panel inkl. Besuche, Prozent, Fußzeile), Header („Letzte Expedition", „Entdeckte Museen"), Footer-Datum, „Bereits besucht"-Eintrag, Leaflet-Pin
+1. **`VISITS`-Eintrag** am **Ende** des Arrays in `index.html` (Abschnitt „DATENQUELLE"): `date`, `flag`, `name`, `place`, `cityLabel`, `savings` (ganzzahlig €, CHF × 1,10 gerundet), `priceLabel`, `dist`, `url`, `lat`/`lng`. **Wiederholungsbesuch** eines schon besuchten Museums: gleicher `name` und gleiche `lat`/`lng` wie beim Erstbesuch plus `repeat: true` — zählt in Ersparnis und Besuche, aber nicht in „Entdeckte Museen“, „Bereits besucht“ und Karten-Pins (Popup des Erstbesuchs zeigt ihn mit); Schritt 4 und die DATABASE.MD-Tabelle „Besucht“ entfallen. Optional `mapName` für einen kürzeren Namen im Karten-Popup. Daraus werden **automatisch** erzeugt: die Stat-Karten (außer „Verbleibende Tage“, die aus dem Ablaufdatum berechnet wird), Thermometer (Füllhöhe, Bulb-Label, Info-Panel inkl. Besuche, Prozent, Fußzeile), Header („Letzte Expedition", „Entdeckte Museen"), Footer-Datum, „Bereits besucht"-Eintrag, Leaflet-Pin
 2. Neues `<div class="visit-card swiss|france|germany">` als **erstes** Kind in `.visit-log` (neueste Einträge oben)
 3. **`📊 Besucher/Jahr` recherchieren** und im visit-detail eintragen (Pflichtfeld!)
 4. Museum aus der Ländersektion (🇨🇭/🇩🇪/🇫🇷) **entfernen** + Sektions-Zähler −1 (falls dort gelistet)
 5. **Break-Even-Marker** bleibt bei `bottom: 10,32%` (nie ändern!)
-6. MEMORY.MD (Bilanz-Tabelle, Besuchsprotokoll, Museum-Liste-Zähler), DATABASE.MD (visits-Tabelle **und** `savings_summary`-Tabelle!) und PERSOENLICHE-NOTIZEN.MD aktualisieren
+6. MEMORY.MD (Bilanz-Tabelle, Besuchsprotokoll, Museum-Liste-Zähler), DATABASE.MD (visits-Tabelle, „Besucht“-Tabelle, `savings_summary`-Tabelle und Zeile „Datenstand Besuche“!) und PERSOENLICHE-NOTIZEN.MD aktualisieren
 7. **`node tools/check-consistency.mjs` ausführen — muss grün sein**
 8. GitHub Issue mit `ergebnis:erledigt` schließen
 
