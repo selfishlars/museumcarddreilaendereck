@@ -1403,7 +1403,7 @@
         <span class="stat-icon">🗺️</span>
         <div class="stat-label">Museen besucht</div>
         <div class="stat-value" id="stat-count">—</div>
-        <div class="stat-sub">von 350+ möglich</div>
+        <div class="stat-sub" id="stat-count-sub">von 350+ möglich</div>
       </div>
 
       <div class="stat-card">
@@ -3279,7 +3279,8 @@
     set('stat-be-sub', st.total + ' € von ' + PASS_COST + ' €' + (st.beVisit ? ' (erreicht ' + fmtDate(st.beVisit.date) + ')' : ''));
     set('stat-net', eur(st.net));
     set('stat-net-sub', st.total + ' € Ersparnis − ' + PASS_COST + ' € Passkosten');
-    set('stat-count', String(st.count));
+    set('stat-count', String(st.museums));
+    set('stat-count-sub', st.count + ' Besuche · von 350+ möglich');
     set('stat-avg', eur(st.avg));
     set('stat-avg-sub', st.count + ' Besuche bisher');
 

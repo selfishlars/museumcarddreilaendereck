@@ -40,7 +40,7 @@ Alles liegt in `.page-wrapper` (Hintergrund: Kompassrosen-Muster als SVG-data-UR
 1. `<header class="page-header">` — Titel, `.header-meta` (Expeditionsbeginn, Letzte Expedition `#hdr-last`, Gültig bis, Expediteure, Entdeckte Museen/Ausflugsziele `#hdr-count`), zwei Kompassrosen als Inline-`<svg>`
 2. Sektion „Expeditions-Pässe“ — `.pass-holders` mit zwei `.pass-card` (Anon 1, Anon 2)
 3. Sektion „Expeditions-Bilanz“, enthält drei Blöcke:
-   - `.stats-grid` — 6 `.stat-card` (Bisher gespart, Break-Even, Netto-Ersparnis, Museen besucht, Verbleibende Tage, Ø Ersparnis/Besuch)
+   - `.stats-grid` — 6 `.stat-card` (Bisher gespart, Break-Even, Netto-Ersparnis, Museen besucht = verschiedene Museen mit Besuchszahl in der Unterzeile, Verbleibende Tage, Ø Ersparnis/Besuch)
    - `.map-section` mit `#expedition-map` — Leaflet-Karte
    - `.thermo-section` — Break-Even-Thermometer (0–2.500 €) mit Skala, Röhre, Bulb und Info-Panel
 4. Sektion „Expeditions-Tagebuch“ — `.visit-log` mit `.visit-card.swiss|.france|.germany` (neueste zuerst); letzte Karte ist der Expeditionsstart (Kommentar `<!-- EINTRAG START: Museumspässe erworben -->`, kein Besuch)

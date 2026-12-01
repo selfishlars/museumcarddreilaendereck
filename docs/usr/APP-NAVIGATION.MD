@@ -24,7 +24,7 @@ Single-Page App (`index.html`) mit Leaflet-Karte. Karte und Thermometer stehen i
 |-----------|----------------|--------------|
 | Header | `.page-header` | Titel, Expeditionsbeginn, letzte Expedition, Gültigkeit, Expediteure, Anzahl entdeckter Museen, Kompassrosen |
 | Pass-Karten | `.pass-holders` | Anon 1 & Anon 2 |
-| Bilanz-Dashboard | `.stats-grid` | 6 Karten: Bisher gespart, Break-Even, Netto-Ersparnis, Museen besucht, Verbleibende Tage, Ø Ersparnis/Besuch |
+| Bilanz-Dashboard | `.stats-grid` | 6 Karten: Bisher gespart, Break-Even, Netto-Ersparnis, Museen besucht (verschiedene Museen, darunter Anzahl Besuche), Verbleibende Tage, Ø Ersparnis/Besuch |
 | Karte | `.map-section` > `#expedition-map` | **Interaktive Leaflet/OSM-Karte** mit klickbaren Pins |
 | Thermometer | `.thermo-section` | Break-Even-Fortschritts-Anzeige (0–2.500 €) mit Info-Panel |
 | Besuchslogbuch | `.visit-log` | Karten je Besuch (Farbe nach Land, neueste oben), ganz unten der Expeditionsstart |
