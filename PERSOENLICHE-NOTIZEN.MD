@@ -117,3 +117,12 @@ Erlebnisse, Highlights und Erinnerungen zu jedem besuchten Museum.
 
 - **Highlight:** Wunderschönes Wetter.
 - **Highlight:** Dazu passend eine tolle, weite Aussicht über das Elsass.
+
+---
+
+## Besuch 12: Cité du Train — Patrimoine SNCF
+**Datum:** 13.12.2026
+
+- **Highlight:** Die großen Dampflokomotiven.
+- **Highlight:** Die Miniatur- bzw. Modelleisenbahn.
+- **Highlight:** Der Erste-Klasse-Speisewagen.

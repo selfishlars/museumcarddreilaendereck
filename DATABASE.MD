@@ -62,10 +62,11 @@ Strukturierte Datenbasis für alle relevanten Informationen des Museums-PASS Pro
 | 9  | FR-015    | 2026-09-20 | Anon1, Anon2, K1, K2  | 50.00         | EUR      | 50.00       | Familienticket 2 Erw. + 2 Ki. (einzeln 2×16,50 + 2×11 = 55 €); Picknick, Burgturm-Anekdote, botanische Gestaltung, Tierhaltung |
 | 10 | CH-005    | 2026-09-27 | Anon1, Anon2, K1, K2  | 36.00         | CHF      | 40.00       | 2×18 CHF, Kinder unter 16 frei; 36 CHF × 1,10 ≈ 40 € |
 | 11 | FR-001    | 2026-11-15 | Anon2                 | 14.00         | EUR      | 14.00       | Wiederholungsbesuch (repeat); 1×14 €; schönes Wetter, weite Aussicht über das Elsass |
+| 12 | FR-003    | 2026-12-13 | Anon1, Anon2, K1, K2  | 48.00         | EUR      | 48.00       | Pass Famille (einzeln 2×16 + 2×12 = 56 €); Dampflokomotiven, Modelleisenbahn, Erste-Klasse-Speisewagen |
 
-**Gesamtersparnis:** ~429 € (28 + 62 + 18 + 26 + 39 + 31 + 55 + 66 + 50 + 40 + 14)
-**Thermometer:** 429 / 2500 × 100 = 17,16%
-**Break-Even-Fortschritt:** 429 / 258 × 100 = 166,28% — **BREAK-EVEN ERREICHT am 19.07.2026**
+**Gesamtersparnis:** ~477 € (28 + 62 + 18 + 26 + 39 + 31 + 55 + 66 + 50 + 40 + 14 + 48)
+**Thermometer:** 477 / 2500 × 100 = 19,08%
+**Break-Even-Fortschritt:** 477 / 258 × 100 = 184,88% — **BREAK-EVEN ERREICHT am 19.07.2026**
 
 **Währungskurs:** 1 CHF = 1,10 EUR (einheitlich im gesamten Projekt)
 
@@ -79,6 +80,8 @@ Die Museumsdaten (ID, Name, Ort, Distanz, Website, Preis mit Basis/Quelle/Stand,
 
 ### Recherche-Notizen
 
+**Cité du Train — Recherche (2026-12-13):** Preise laut offizieller Tarifseite citedutrain.com (2026): Erw. 16 €, Kind 4–17 J. 12 €, Pass Famille 48 € (4 Personen, max. 2 Erw.). Besucher: 123.242 im Jahr 2025 (Beschluss Mulhouse Alsace Agglomération, 22.06.2026). Koordinaten laut Wikipedia (47°45'02"N 7°17'38"E).
+
 **Écomusée d'Alsace — Recherche (2026-09-20):** Preise laut offizieller Ticketseite ecomusee.alsace (Saison 2026): Erw. 16,50 €, Kind 4–17 J. 11 €, Familienpass 50 €. Besucher: 190.858 im Jahr 2024 (L'Alsace, 07.02.2025). Koordinaten laut offizieller Zufahrtsseite (47°51'7,4"N 7°17'6"E).
 
 **Besucherzahlen Schloss Lenzburg (Recherche 2026-07-16):** Keine aktuellen Einzelzahlen publiziert. Historisch: 2007 ~48'700, 2008 56'000 Museumseintritte (~61'000 inkl. Schlossanlage); 2018 ca. −10% wegen Sanierung. Museum Aargau gesamt (10 Standorte): 2023 303'220 / 2024 302'019 / 2025 ~293'600. Schätzung Lenzburg: ~50'000–60'000/Jahr.
@@ -89,14 +92,14 @@ Die Museumsdaten (ID, Name, Ort, Distanz, Website, Preis mit Basis/Quelle/Stand,
 
 | field                  | value    | unit |
 |------------------------|----------|------|
-| total_savings          | 429.00   | EUR  |
+| total_savings          | 477.00   | EUR  |
 | pass_cost              | 258.00   | EUR  |
-| net_savings            | 171.00   | EUR  |
+| net_savings            | 219.00   | EUR  |
 | break_even_remaining   | 0.00 — erreicht 2026-07-19 | EUR  |
-| visits_count           | 11       |      |
-| avg_savings_per_visit  | 39.00    | EUR  |
-| thermometer_pct        | 17.16    | %    |
-| break_even_pct         | 166.28   | %    |
+| visits_count           | 12       |      |
+| avg_savings_per_visit  | 39.75    | EUR  |
+| thermometer_pct        | 19.08    | %    |
+| break_even_pct         | 184.88   | %    |
 | thermometer_scale_max  | 2500.00  | EUR  |
 | break_even_marker_pct  | 10.32    | %    |
 
@@ -134,5 +137,5 @@ Die Museumsdaten (ID, Name, Ort, Distanz, Website, Preis mit Basis/Quelle/Stand,
 
 ---
 
-*Zuletzt aktualisiert: 2026-12-01*
-*Datenstand Besuche: 11 (Stand 2026-11-15)*
+*Zuletzt aktualisiert: 2026-12-13*
+*Datenstand Besuche: 12 (Stand 2026-12-13)*

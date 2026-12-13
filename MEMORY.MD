@@ -92,9 +92,10 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 
 | | Wert |
 |--|------|
-| Bisher gespart | ~429 € |
+| Bisher gespart | ~477 € |
 | Château HK | 28 € (2×14€, Kinder unter 18 frei) |
 | Château HK (erneut, 15.11.2026) | 14 € (1×14€, nur Anon 2) |
+| Cité du Train Mulhouse | 48 € (Pass Famille 2 Erw. + 2 Kinder) |
 | Papiermühle Basel | 56 CHF ≈ 62 € (1 CHF = 1,10 EUR) |
 | Museum.BL Liestal | 16 CHF ≈ 18 € (1 CHF = 1,10 EUR) |
 | Antikenmuseum Basel | 24 CHF ≈ 26 € (1 CHF = 1,10 EUR) |
@@ -104,10 +105,10 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 | Zoo Mulhouse | 66 € (Tribu-Ticket für 2 Erw. + 2 Kinder unter 16) |
 | Écomusée d'Alsace | 50 € (Familienticket 2 Erw. + 2 Kinder) |
 | Museum Tinguely | 36 CHF ≈ 40 € (2×18 CHF, Kinder unter 16 frei) |
-| Noch bis Break-Even | **0 € — BREAK-EVEN ERREICHT am 19.07.2026! (429 € > 258 €)** |
-| Netto-Ersparnis | ~171 € (429 € Gesamtersparnis − 258 € Passkosten) |
-| Besuche | 11 |
-| Ø Ersparnis/Besuch | ~39 € |
+| Noch bis Break-Even | **0 € — BREAK-EVEN ERREICHT am 19.07.2026! (477 € > 258 €)** |
+| Netto-Ersparnis | ~219 € (477 € Gesamtersparnis − 258 € Passkosten) |
+| Besuche | 12 |
+| Ø Ersparnis/Besuch | ~40 € |
 | Thermometer-Skala | 0–2.500 € (theoretisches Maximum) |
 
 **⚠️ WICHTIG: Thermometer-Berechnung nach JEDEM Besuch überprüfen!**
@@ -120,9 +121,9 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 - Break-Even-Marker = 258€ = 10,32% der Röhrchenhöhe (fest)
 
 **Füllstandsberechnung:**
-- `mercury height %` = `Gesamtersparnis / 2500 * 100` (z.B. 429/2500 = 17,16%)
-- Break-Even-Fortschritt (Header) = `Gesamtersparnis / 258 * 100` (z.B. 429/258 = 166,28%)
-- Netto-Ersparnis = `max(0, Gesamtersparnis - 258)` (z.B. 429 - 258 = 171 €)
+- `mercury height %` = `Gesamtersparnis / 2500 * 100` (z.B. 477/2500 = 19,08%)
+- Break-Even-Fortschritt (Header) = `Gesamtersparnis / 258 * 100` (z.B. 477/258 = 184,88%)
+- Netto-Ersparnis = `max(0, Gesamtersparnis - 258)` (z.B. 477 - 258 = 219 €)
 
 **Farbverlauf (dynamisch via JavaScript, Bulb + Quecksilber):**
 - Unter Break-Even: Bulb dunkelrot; Quecksilber dunkelrot (unten) → orange → hellrot (oben)
@@ -134,6 +135,16 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 ### Besuchsprotokoll
 
 Neueste zuerst.
+
+#### Besuch 12: Cité du Train — Patrimoine SNCF
+- **Datum:** 13.12.2026
+- **Ort:** Cité du Train, 2 rue Alfred de Glehn, 68200 Mulhouse, Haut-Rhin, Elsass, Frankreich
+- **Besucher:** Anon 1, Anon 2, Kind 1, Kind 2
+- **Regulärer Eintritt (2026):** Pass Famille (max. 2 Erw. + Kinder 4–17 J., 4 Personen) 48 € (einzeln: Erw. 16 €, Kind 12 € = 56 €)
+- **Ersparnis:** **48 €** (günstigste reguläre Variante)
+- **Besucherzahl:** 123.242 im Jahr 2025 (Mulhouse Alsace Agglomération)
+- **Highlights:** Große Dampflokomotiven; Miniatur- bzw. Modelleisenbahn; Erste-Klasse-Speisewagen
+- **Homepage:** https://www.citedutrain.com
 
 #### Besuch 11: Château du Haut-Kœnigsbourg (Wiederholungsbesuch)
 - **Datum:** 15.11.2026
