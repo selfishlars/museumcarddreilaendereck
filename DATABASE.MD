@@ -65,7 +65,7 @@ Strukturierte Datenbasis für alle relevanten Informationen des Museums-PASS Pro
 | 12 | FR-003    | 2026-12-13 | Anon1, Anon2, K1, K2  | 48.00         | EUR      | 48.00       | Pass Famille (einzeln 2×16 + 2×12 = 56 €); Dampflokomotiven, Modelleisenbahn, Erste-Klasse-Speisewagen |
 
 **Gesamtersparnis:** ~477 € (28 + 62 + 18 + 26 + 39 + 31 + 55 + 66 + 50 + 40 + 14 + 48)
-**Thermometer:** 477 / 2500 × 100 = 19,08%
+**Thermometer:** 477 / 600 × 100 = 79,50% (Skala 0–600 €, wächst bei Überschreitung in 100-€-Schritten)
 **Break-Even-Fortschritt:** 477 / 258 × 100 = 184,88% — **BREAK-EVEN ERREICHT am 19.07.2026**
 
 **Währungskurs:** 1 CHF = 1,10 EUR (einheitlich im gesamten Projekt)
@@ -98,10 +98,10 @@ Die Museumsdaten (ID, Name, Ort, Distanz, Website, Preis mit Basis/Quelle/Stand,
 | break_even_remaining   | 0.00 — erreicht 2026-07-19 | EUR  |
 | visits_count           | 12       |      |
 | avg_savings_per_visit  | 39.75    | EUR  |
-| thermometer_pct        | 19.08    | %    |
+| thermometer_pct        | 79.50    | %    |
 | break_even_pct         | 184.88   | %    |
-| thermometer_scale_max  | 2500.00  | EUR  |
-| break_even_marker_pct  | 10.32    | %    |
+| thermometer_scale_max  | 600.00   | EUR  |
+| break_even_marker_pct  | 43.00    | %    |
 
 ---
 

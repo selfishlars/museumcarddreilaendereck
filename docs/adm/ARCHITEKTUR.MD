@@ -42,7 +42,7 @@ Alles liegt in `.page-wrapper` (Hintergrund: Kompassrosen-Muster als SVG-data-UR
 3. Sektion „Expeditions-Bilanz“, enthält drei Blöcke:
    - `.stats-grid` — 6 `.stat-card` (Bisher gespart, Break-Even, Netto-Ersparnis, Museen besucht = verschiedene Museen mit Besuchszahl in der Unterzeile, Verbleibende Tage, Ø Ersparnis/Besuch)
    - `.map-section` mit `#expedition-map` — Leaflet-Karte
-   - `.thermo-section` — Break-Even-Thermometer (0–2.500 €) mit Skala, Röhre, Bulb und Info-Panel
+   - `.thermo-section` — Break-Even-Thermometer (0–600 €, wächst mit) mit Skala, Röhre, Bulb und Info-Panel
 4. Sektion „Expeditions-Tagebuch“ — `.visit-log` mit `.visit-card.swiss|.france|.germany` (neueste zuerst); letzte Karte ist der Expeditionsstart (Kommentar `<!-- EINTRAG START: Museumspässe erworben -->`, kein Besuch)
 5. `.info-grid` — 4 `.info-card` (Was ist inbegriffen, Nicht inbegriffen, Wichtige Regeln, Preise)
 6. Sektion „Alle Museums-PASS Museen“ — `#museum-grid` (leer im HTML, `renderMuseumGrid()` füllt: Besucht, Schweiz, Deutschland, Frankreich)
@@ -138,7 +138,7 @@ Bei Gleichstand entscheidet die Reihenfolge im Array.
 
 | Funktion/Block | Zweck |
 |----------------|-------|
-| `MUSEUMS`, `VISITS`, `COUNTRIES` (+ `PASS_COST`, `THERMO_MAX`) | **Einzige Wahrheitsquelle** (Abschnitt DATENQUELLE); `VISITS` chronologisch aufsteigend, neuer Besuch = Eintrag am Ende |
+| `MUSEUMS`, `VISITS`, `COUNTRIES` (+ `PASS_COST`, `THERMO_MAX`, `THERMO_STEP`, `thermoScaleMax()`) | **Einzige Wahrheitsquelle** (Abschnitt DATENQUELLE); `VISITS` chronologisch aufsteigend, neuer Besuch = Eintrag am Ende |
 | `escHtml()`, `fmtDate()`, `fmtDateLong()`, `fmtPct()`, `fmtNum()` | Hilfsfunktionen: HTML-Escape, Datum `TT.MM.JJJJ`, Datum lang („15. November 2026“), Prozent mit Komma, Betrag (ganzzahlig oder 2 Nachkommastellen) |
 | `museumById()`, `countryOf()`, `visitedIds()`, `museumEur()`, `priceLabel()` | Datenzugriff: Museum zur ID, Land eines Museums, IDs besuchter Museen, Preis in €, Preisanzeige |
 | `countryMuseums()` | Nicht besuchte Museen eines Landes in Anzeigereihenfolge |
@@ -147,7 +147,7 @@ Bei Gleichstand entscheidet die Reihenfolge im Array.
 | `museumItemHtml()`, `renderMuseumGrid()` | `#museum-grid` füllen: „Bereits besucht“ (Erstbesuche, neueste zuerst) + Ländersektionen |
 | `buildTop20()` | Nicht besuchte, nicht uninteressante Museen mit Distanz aus `MUSEUMS` sortieren und begrenzen |
 | `renderTop20()` | Top-20-Liste in `#top20-list` schreiben |
-| `updateThermometer()` | Füllhöhe + Farbverlauf von Quecksilber und Bulb setzen |
+| `updateThermometer()` | Skala (`#thermo-scale`), Teilstriche (`#thermo-ticks`), Break-Even-Marker, Skalenende-Anzeige, Füllhöhe und Farbverlauf setzen |
 | `updateCountdown()` | Verbleibende Tage bis Pass-Ablauf (`#days-remaining`) |
 | Leaflet-IIFE | Karte initialisieren, Pins aus `VISITS` setzen |
 
@@ -162,13 +162,14 @@ Bei Gleichstand entscheidet die Reihenfolge im Array.
 Alle Kennzahlen (Summe, Netto, Ø, Prozent, Zähler, Break-Even-Datum) werden zur Laufzeit daraus berechnet — nirgends von Hand pflegen. Aktuelle Werte: siehe `DATABASE.MD` (`savings_summary`) bzw. die Seite selbst. Konsistenz mit der Doku prüft `node tools/check-consistency.mjs`.
 
 **Berechnungslogik:**
-- Füllhöhe: `total / THERMO_MAX * 100` %
+- Skalenende: `thermoScaleMax(total)` = max(`THERMO_MAX` 600 €, `total` auf `THERMO_STEP` 100 € aufgerundet)
+- Füllhöhe: `total / Skalenende * 100` %
 - Netto-Ersparnis: `max(0, total - PASS_COST)`
 - Farbverlauf: rot (unter 258 €) / grün (ab 258 €) — `updateThermometer()` färbt Quecksilber und Bulb
 - **Farbregel:** Quecksilber-Gradient bei 0 % (unten) == Bulb-Grundton, damit Bulb + Säule als ein Flüssigkeitskörper wirken
 - Weicher Umschlag: `transition: background 0.6s ease` auf `.thermo-bulb` und `.thermo-mercury`
-- Röhre: 500px hoch (mobil 360px)
-- Break-Even-Marker: `bottom: 10,32%` (fest, 258/2500*100)
+- Röhre: 500px hoch (mobil 360px, Skala bleibt senkrecht links daneben)
+- Break-Even-Marker: `bottom = PASS_COST / Skalenende * 100` %, von JS gesetzt
 
 **Top-20-Logik (`buildTop20()`):**
 - Kandidaten: nicht besucht, nicht `uninteressant`, mit `dist`

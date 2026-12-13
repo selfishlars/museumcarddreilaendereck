@@ -55,7 +55,7 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 4. **Dateiformat:** Standard-Dateinamen in GROSSSCHREIBUNG (`DOKU-FORMAT.MD` der Werkzeugkiste).
 5. **Single File:** Die gesamte App ist `index.html` — kein Build, kein Framework.
 6. **Datenquelle:** Einzige Quelle sind die Arrays `MUSEUMS` (ein Datensatz je Museum) und `VISITS` (Besuche, verweisen per `museumId`) in `index.html` — Stat-Karten, Thermometer, Header, Museumsliste (Ländersektionen, Zähler, Sortierung, „Bereits besucht“), Top 20 und Pins werden daraus berechnet (nicht von Hand pflegen). Nach jeder Änderung `node tools/check-consistency.mjs` ausführen.
-7. **Break-Even-Marker:** `bottom: 10,32%` (fest, nie ändern!).
+7. **Thermometer-Skala:** `THERMO_MAX = 600` € (realistisches Jahresziel); Skala, Teilstriche und Break-Even-Marker erzeugt `updateThermometer()` — keine festen Prozentwerte im CSS/HTML.
 
 ---
 
@@ -109,7 +109,7 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 | Netto-Ersparnis | ~219 € (477 € Gesamtersparnis − 258 € Passkosten) |
 | Besuche | 12 |
 | Ø Ersparnis/Besuch | ~40 € |
-| Thermometer-Skala | 0–2.500 € (theoretisches Maximum) |
+| Thermometer-Skala | 0–600 € (wächst bei Überschreitung in 100-€-Schritten mit) |
 
 **⚠️ WICHTIG: Thermometer-Berechnung nach JEDEM Besuch überprüfen!**
 
@@ -117,11 +117,12 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 
 **Thermometer-Aufbau:**
 - Kugel (Bulb) = Basis (0 €) — wird via JS dynamisch mit eingefärbt (rot/grün, passend zum Quecksilber)
-- Röhrchen (Tube) = 500px Höhe (mobil 360px), Skala 0€ (unten) bis 2500€ (oben)
-- Break-Even-Marker = 258€ = 10,32% der Röhrchenhöhe (fest)
+- Röhrchen (Tube) = 500px Höhe (mobil 360px), Skala 0 € (unten) bis Skalenende (oben), Beschriftung alle 100 €
+- Skalenende = `thermoScaleMax(total)` = max(600 €, Ersparnis auf 100 € aufgerundet)
+- Break-Even-Marker = 258 € / Skalenende (bei 600 €: 43%), von JS gesetzt
 
 **Füllstandsberechnung:**
-- `mercury height %` = `Gesamtersparnis / 2500 * 100` (z.B. 477/2500 = 19,08%)
+- `mercury height %` = `Gesamtersparnis / Skalenende * 100` (z.B. 477/600 = 79,5%)
 - Break-Even-Fortschritt (Header) = `Gesamtersparnis / 258 * 100` (z.B. 477/258 = 184,88%)
 - Netto-Ersparnis = `max(0, Gesamtersparnis - 258)` (z.B. 477 - 258 = 219 €)
 
@@ -266,7 +267,7 @@ Neueste zuerst.
 2. **`VISITS`-Eintrag** am **Ende** des Arrays: `date`, `museumId`, `savings` (ganzzahlig €, CHF × 1,10 gerundet). **Wiederholungsbesuch:** gleiche `museumId` plus `repeat: true` — zählt in Ersparnis und Besuche, aber nicht in „Entdeckte Museen“, „Bereits besucht“ und Karten-Pins (Popup des Erstbesuchs zeigt ihn mit). Daraus werden **automatisch** erzeugt: die Stat-Karten (außer „Verbleibende Tage“, die aus dem Ablaufdatum berechnet wird), Thermometer (Füllhöhe, Bulb-Label, Info-Panel inkl. Besuche, Prozent, Fußzeile), Header („Letzte Expedition", „Entdeckte Museen"), Footer-Datum, „Bereits besucht"-Eintrag (Museum verschwindet aus seiner Ländersektion), Leaflet-Pin
 3. Neues `<div class="visit-card swiss|france|germany">` als **erstes** Kind in `.visit-log` (neueste Einträge oben)
 4. **`📊 Besucher/Jahr` recherchieren** und im visit-detail eintragen (Pflichtfeld!)
-5. **Break-Even-Marker** bleibt bei `bottom: 10,32%` (nie ändern!)
+5. **Thermometer** passt sich selbst an (Skala, Marker) — nichts von Hand setzen
 6. MEMORY.MD (Bilanz-Tabelle, Besuchsprotokoll), DATABASE.MD (visits-Tabelle mit `museum_id`, `savings_summary`-Tabelle und Zeile „Datenstand Besuche“!) und PERSOENLICHE-NOTIZEN.MD aktualisieren
 7. **`node tools/check-consistency.mjs` ausführen — muss grün sein**
 8. GitHub Issue mit `ergebnis:erledigt` schließen

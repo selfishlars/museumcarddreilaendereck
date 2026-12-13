@@ -188,7 +188,7 @@ Nur den Datensatz in `MUSEUMS` ändern (Preis mit `basis`, `source`, `asOf`), da
 - **Google Fonts** können offline fehlen (Design-Approximation nötig)
 - **Leaflet-Karte** benötigt Internetzugang (CDN + Tile-Server) — offline nicht verfügbar
 - **Kompassrosen:** im Header als Inline-`<svg>`, im Seitenhintergrund (`.page-wrapper`) als SVG-data-URI im CSS
-- **Break-Even Marker**: `258/2500*100` = 10.32% (CSS `bottom`-Wert, nie ändern)
+- **Thermometer-Skala**: `THERMO_MAX = 600`, Skala/Marker erzeugt `updateThermometer()` — keine festen Prozentwerte setzen
 - **CHF-Wechselkurs**: 1 CHF = 1,10 EUR (einheitlich, in MEMORY.MD und DATABASE.MD dokumentiert)
 - **Neue Besuche in Leaflet-Karte**: Pins entstehen automatisch aus `lat`/`lng` des Museums in `MUSEUMS`
 

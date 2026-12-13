@@ -23,8 +23,8 @@ if (start < 0 || end < 0) {
   console.error('FEHLER: Datenquelle (const PASS_COST … function renderStats) in index.html nicht gefunden.');
   process.exit(1);
 }
-const { PASS_COST, THERMO_MAX, COUNTRIES, MUSEUMS, VISITS, computeStats, fmtDateLong } = vm.runInNewContext(
-  `${html.slice(start, end)}\n({ PASS_COST, THERMO_MAX, COUNTRIES, MUSEUMS, VISITS, computeStats, fmtDateLong })`,
+const { PASS_COST, thermoScaleMax, COUNTRIES, MUSEUMS, VISITS, computeStats, fmtDateLong } = vm.runInNewContext(
+  `${html.slice(start, end)}\n({ PASS_COST, thermoScaleMax, COUNTRIES, MUSEUMS, VISITS, computeStats, fmtDateLong })`,
 );
 const byId = new Map(MUSEUMS.map((m) => [m.id, m]));
 const museumOf = (v) => byId.get(v.museumId) || {};
@@ -144,7 +144,9 @@ const expectSummary = {
   net_savings: de(st.net, 2),
   visits_count: String(n),
   avg_savings_per_visit: de(st.avg, 2),
-  thermometer_pct: de((st.total / THERMO_MAX) * 100, 2),
+  thermometer_pct: de((st.total / thermoScaleMax(st.total)) * 100, 2),
+  thermometer_scale_max: de(thermoScaleMax(st.total), 2),
+  break_even_marker_pct: de((PASS_COST / thermoScaleMax(st.total)) * 100, 2),
   break_even_pct: de(st.bePct, 2),
 };
 for (const [key, want] of Object.entries(expectSummary)) {

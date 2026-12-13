@@ -397,7 +397,7 @@
       right: 2px;
       height: 3px;
       background: var(--forest);
-      bottom: 10.32%;
+      bottom: 43%; /* wird von updateThermometer() aus PASS_COST / Skala gesetzt */
       z-index: 2;
       border-radius: 1px;
     }
@@ -1171,12 +1171,12 @@
       .page-header { padding: 30px 16px 25px; }
       .page-footer { padding: 18px; margin: 0 16px; }
       .compass-svg, .compass-svg-left { display: none; }
-      .thermo-layout { flex-direction: column; align-items: center; gap: 20px; }
-      .thermo-scale { width: 100%; height: auto; margin-bottom: 0;
-        display: flex; justify-content: space-between; flex-direction: row; }
-      .thermo-scale-label { position: static; transform: none; font-size: 17px; }
+      .thermo-layout { flex-wrap: wrap; }
+      .thermo-scale { height: 360px; width: 96px; }
+      .thermo-scale-label { right: 6px; font-size: 15px; }
+      .thermo-scale-label.be-label { font-size: 15px; }
       .thermo-tube-wrapper { height: 360px; }
-      .thermo-info-panel { padding-bottom: 0; padding-left: 0; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+      .thermo-info-panel { flex-basis: 100%; padding: 20px 0 0; flex-direction: row; flex-wrap: wrap; gap: 8px; }
       .thermo-info-row { min-width: 45%; }
       .header-meta { gap: 20px; }
       .museum-grid { grid-template-columns: 1fr; }
@@ -1434,16 +1434,8 @@
         <span class="thermo-pct" id="thermo-pct">—</span>
       </div>
       <div class="thermo-layout">
-        <!-- Skala links: 0–2500€ -->
-        <div class="thermo-scale">
-          <div class="thermo-scale-label" style="bottom: 100%">2.500 €</div>
-          <div class="thermo-scale-label" style="bottom: 80%">2.000 €</div>
-          <div class="thermo-scale-label" style="bottom: 60%">1.500 €</div>
-          <div class="thermo-scale-label" style="bottom: 40%">1.000 €</div>
-          <div class="thermo-scale-label" style="bottom: 20%">500 €</div>
-          <div class="thermo-scale-label be-label" style="bottom: 10.32%">Break-Even</div>
-          <div class="thermo-scale-label" style="bottom: 0">0 €</div>
-        </div>
+        <!-- Skala links: Beschriftung erzeugt updateThermometer() (0 € bis thermoScaleMax) -->
+        <div class="thermo-scale" id="thermo-scale"></div>
         <!-- Thermometer -->
         <div class="thermo-container">
           <div class="thermo-tube-wrapper">
@@ -1451,10 +1443,7 @@
               <div class="thermo-mercury"></div>
             </div>
             <div class="thermo-be-marker"></div>
-            <div class="thermo-tick" style="bottom: 20%"></div>
-            <div class="thermo-tick" style="bottom: 40%"></div>
-            <div class="thermo-tick" style="bottom: 60%"></div>
-            <div class="thermo-tick" style="bottom: 80%"></div>
+            <div id="thermo-ticks"></div>
           </div>
           <div class="thermo-bulb">
             <div class="thermo-bulb-label" id="thermo-bulb-label">—</div>
@@ -1468,13 +1457,13 @@
           <div class="thermo-info-row">📈 Noch nötig: <span class="thermo-info-val" id="ti-remaining">—</span></div>
           <div class="thermo-info-row">🗺️ Besuche: <span class="thermo-info-val" id="ti-count">—</span></div>
           <div class="thermo-info-row">⏱️ Ø/Besuch: <span class="thermo-info-val" id="ti-avg">—</span></div>
-          <div class="thermo-info-row">🚀 Max. möglich: <span class="thermo-info-val">~2.500 €</span></div>
+          <div class="thermo-info-row">🏁 Skala bis: <span class="thermo-info-val" id="ti-max">—</span></div>
         </div>
       </div>
       <div class="thermo-legend">
         <span>0 €</span>
         <span id="thermo-legend-mid">—</span>
-        <span>Max. ~2.500 €</span>
+        <span id="thermo-legend-max">—</span>
       </div>
     </div>
 
@@ -2523,7 +2512,13 @@
   // Museumsliste (Ländersektionen, Zähler, Sortierung, „Bereits besucht"), Top 20,
   // Karten-Pins und Footer. Prüfung: node tools/check-consistency.mjs
   const PASS_COST = 258;
-  const THERMO_MAX = 2500;
+  const THERMO_MAX = 600; // realistisches Jahresziel; Skala wächst in 100-€-Schritten mit (thermoScaleMax)
+  const THERMO_STEP = 100;
+
+  // Skalenende des Thermometers: mindestens THERMO_MAX, bei mehr Ersparnis nächster 100-€-Schritt
+  function thermoScaleMax(total) {
+    return Math.max(THERMO_MAX, Math.ceil(total / THERMO_STEP) * THERMO_STEP);
+  }
 
   // Länder in Anzeigereihenfolge; note = Hinweiszeile unter dem Sektionskopf
   const COUNTRIES = [
@@ -2920,10 +2915,33 @@
   function updateThermometer() {
     const savings = computeStats(VISITS).total;
     const breakEven = PASS_COST;
-    const fillPct = savings / THERMO_MAX * 100;
+    const max = thermoScaleMax(savings);
+    const fillPct = Math.min(100, savings / max * 100);
     const mercury = document.querySelector('.thermo-mercury');
     const bulb = document.querySelector('.thermo-bulb');
     if (!mercury) return;
+
+    // Skala, Teilstriche und Break-Even-Marker aus dem Skalenende erzeugen
+    const bePct = breakEven / max * 100;
+    const steps = [];
+    for (let v = 0; v <= max; v += THERMO_STEP) steps.push(v);
+    const scale = document.getElementById('thermo-scale');
+    if (scale) {
+      scale.innerHTML = steps.map(v => `<div class="thermo-scale-label" style="bottom: ${v / max * 100}%">${v.toLocaleString('de-DE')} €</div>`).join('')
+        + `<div class="thermo-scale-label be-label" style="bottom: ${bePct}%">Break-Even</div>`;
+    }
+    const ticks = document.getElementById('thermo-ticks');
+    if (ticks) {
+      ticks.innerHTML = steps.filter(v => v > 0 && v < max)
+        .map(v => `<div class="thermo-tick" style="bottom: ${v / max * 100}%"></div>`).join('');
+    }
+    const marker = document.querySelector('.thermo-be-marker');
+    if (marker) marker.style.bottom = bePct + '%';
+    const maxText = max.toLocaleString('de-DE') + ' €';
+    const tiMax = document.getElementById('ti-max');
+    if (tiMax) tiMax.textContent = maxText;
+    const legendMax = document.getElementById('thermo-legend-max');
+    if (legendMax) legendMax.textContent = 'Skala bis ' + maxText;
 
     mercury.style.height = fillPct + '%';
     if (savings >= breakEven) {

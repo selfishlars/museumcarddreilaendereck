@@ -26,7 +26,7 @@ Single-Page App (`index.html`) mit Leaflet-Karte. Karte und Thermometer stehen i
 | Pass-Karten | `.pass-holders` | Anon 1 & Anon 2 |
 | Bilanz-Dashboard | `.stats-grid` | 6 Karten: Bisher gespart, Break-Even, Netto-Ersparnis, Museen besucht (verschiedene Museen, darunter Anzahl Besuche), Verbleibende Tage, Ø Ersparnis/Besuch |
 | Karte | `.map-section` > `#expedition-map` | **Interaktive Leaflet/OSM-Karte** mit klickbaren Pins |
-| Thermometer | `.thermo-section` | Break-Even-Fortschritts-Anzeige (0–2.500 €) mit Info-Panel |
+| Thermometer | `.thermo-section` | Break-Even-Fortschritts-Anzeige (0–600 €, wächst mit) mit Info-Panel |
 | Besuchslogbuch | `.visit-log` | Karten je Besuch (Farbe nach Land, neueste oben), ganz unten der Expeditionsstart |
 | Pass-Infos | `.info-grid` | 4 Info-Karten: Was ist inbegriffen, Nicht inbegriffen, Wichtige Regeln, Preise |
 | Museum-Liste | `#museum-grid` | JS-generiert aus `MUSEUMS`: „Bereits besucht“, dann Ländersektionen Schweiz, Deutschland, Frankreich |
@@ -50,7 +50,7 @@ Single-Page App (`index.html`) mit Leaflet-Karte. Karte und Thermometer stehen i
 - Kugel unten = 0 € gespart
 - Rote Füllung = unter Break-Even (258 €)
 - Grüne Füllung = Break-Even erreicht
-- Marker bei 10,32% = Break-Even-Linie
+- Grüne Linie mit 🎯 = Break-Even (258 €), Position aus Skalenende berechnet
 
 ---
 

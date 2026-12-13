@@ -39,7 +39,7 @@ Kanonische Checkliste: `MEMORY.MD` (Abschnitt „Neuen Besuch hinzufügen“). A
 4. Eintrittspreise: Familienticket vorziehen wenn verfügbar, Kinder-Freieintritte prüfen (siehe EINTRITTSPREISE-LOGIK)
 5. MEMORY.MD (Bilanz + Besuchsprotokoll), DATABASE.MD (visits-Tabelle mit `museum_id`, `savings_summary`, Zeile „Datenstand Besuche“), PERSOENLICHE-NOTIZEN.MD aktualisieren
 6. **`node tools/check-consistency.mjs` ausführen — muss grün sein** (prüft `MUSEUMS` (Schema, IDs, Preise), `VISITS` (Verweise, Reihenfolge), Tagebuch-Karten, DATABASE.MD, MEMORY.MD, PERSOENLICHE-NOTIZEN.MD)
-7. Break-Even-Marker bleibt bei `bottom: 10,32%` (nie ändern!)
+7. Thermometer passt Skala und Break-Even-Marker selbst an — nichts von Hand setzen
 8. GitHub Issue mit `ergebnis:erledigt` schließen
 
 ---
@@ -89,10 +89,9 @@ git pull --rebase && git push
 
 ---
 
-## WICHTIGE KONSTANTEN (nie ändern ohne Prüfung; `258`/`2500` als `PASS_COST`/`THERMO_MAX` in `index.html`)
+## WICHTIGE KONSTANTEN (nie ändern ohne Prüfung; `258`/`600` als `PASS_COST`/`THERMO_MAX` in `index.html`)
 
 | Wert | Bedeutung |
 |------|-----------|
 | `258` | Gesamtinvestition in € (Break-Even-Schwelle) |
-| `2500` | Thermometer-Maximum in € |
-| `10,32%` | Break-Even-Marker CSS-Position (258/2500*100) |
+| `600` | Thermometer-Skalenende in € (Mindestwert; `thermoScaleMax()` erweitert in 100-€-Schritten) |
