@@ -126,8 +126,11 @@ Die Museumsdaten (ID, Name, Ort, Distanz, Website, Preis mit Basis/Quelle/Stand,
 
 ### Distanz-Berechnung
 - Von: Heimatbasis — ausschließlich als rechnerischer Referenzpunkt
-- Straßendistanz (nicht Luftlinie)
-- Werte gerundet auf ganze km
+- Straßendistanz (nicht Luftlinie), schnellste Route per OSRM (`router.project-osrm.org`, Profil Auto)
+- Startpunkt: Ortsmitte Rheinfelden (Baden), 47.5606 N / 7.7871 E
+- Zielkoordinaten: vorhandene `lat`/`lng`, sonst Geocoding (Nominatim) nach Museumsname + Ort, ersatzweise nur Ort
+- Werte gerundet auf ganze km; Besuchskarten „~XX km von Rheinfelden“ übernehmen denselben Wert
+- Stand der Berechnung: 2026-12-14 (alle 159 Museen, #32); neue Museen nach derselben Methode
 
 ### Ersparnis-Berechnung
 - Ersparnis = Regulärer Eintritt ohne Pass
@@ -137,5 +140,5 @@ Die Museumsdaten (ID, Name, Ort, Distanz, Website, Preis mit Basis/Quelle/Stand,
 
 ---
 
-*Zuletzt aktualisiert: 2026-12-13*
+*Zuletzt aktualisiert: 2026-12-14*
 *Datenstand Besuche: 12 (Stand 2026-12-13)*

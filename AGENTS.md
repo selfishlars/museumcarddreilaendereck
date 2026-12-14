@@ -85,7 +85,7 @@ node tools/check-consistency.mjs
 **Museumsdaten:** Keine handgeschriebenen `museum-item`-Karten. Jedes Museum ist ein Datensatz im Array `MUSEUMS` (Schema: `docs/adm/ARCHITEKTUR.MD`); `renderMuseumGrid()` erzeugt daraus „Bereits besucht“ und die Ländersektionen mit Zähler und Sortierung. Das Prüfskript schlägt fehl, wenn `museum-item`-Karten im HTML stehen.
 
 ```javascript
-{ id: 'CH-004', flag: '🇨🇭', name: 'Kunstmuseum Basel', city: 'Basel', dist: 13, url: 'https://www.kunstmuseumbasel.ch',
+{ id: 'CH-004', flag: '🇨🇭', name: 'Kunstmuseum Basel', city: 'Basel', dist: 18, url: 'https://www.kunstmuseumbasel.ch',
   price: { amount: 52, currency: 'CHF', eur: 57 } }   // optional im Preis: approx, basis, source, asOf
 ```
 

@@ -105,7 +105,7 @@ Kommentar-Separatoren im CSS:
 <div class="museum-item [visited|uninteressant]">
   <div class="museum-name"><span class="museum-flag">🇨🇭</span>Name</div>
   <div class="museum-city">Ort</div>   <!-- besucht: „Ort, Land“ -->
-  <div class="museum-meta"><span class="museum-price">CHF 52 · 57 €</span><span class="museum-dist">📍 13km</span><a class="museum-web" href="URL" target="_blank" rel="noopener">🌐 website.ch</a></div>
+  <div class="museum-meta"><span class="museum-price">CHF 52 · 57 €</span><span class="museum-dist">📍 18km</span><a class="museum-web" href="URL" target="_blank" rel="noopener">🌐 website.ch</a></div>
 </div>
 ```
 
