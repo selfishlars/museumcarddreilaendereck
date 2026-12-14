@@ -48,7 +48,7 @@ node tools/check-consistency.mjs
 - **CSS inline** im `<style>` Block
 - **JavaScript inline** im ersten `<script>` Block: Datenquelle `MUSEUMS` + `VISITS` und alle Funktionen (Übersicht: `docs/adm/ARCHITEKTUR.MD`)
 - **Leaflet.js 1.9.4** via unpkg CDN — `<script src>` am Ende, danach eigener `<script>` mit IIFE für die Karten-Init
-- **CartoDB Voyager Tiles** (kein API-Key erforderlich)
+- **OpenStreetMap-Standardkacheln** (`tile.openstreetmap.org`, kein API-Key; CARTO Voyager verlangt inzwischen einen Key, #34)
 - **Google Fonts** via `@import` in CSS
 
 ### CSS Konventionen

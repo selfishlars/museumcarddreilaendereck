@@ -25,7 +25,7 @@ Single-File App, kein Build-System, kein Framework. Leaflet.js via CDN für inte
 | App-Datei | `index.html` (CSS + JS inline, Leaflet extern) |
 | Hosting | GitHub Pages (CNAME: museum.hertenbw.de) |
 | Schriftarten | Google Fonts (Playfair Display, Crimson Text, Special Elite) per `@import` im `<style>`-Block |
-| Karte | Leaflet.js 1.9.4 via unpkg CDN + CartoDB Voyager Tiles (kein API-Key) |
+| Karte | Leaflet.js 1.9.4 via unpkg CDN + OpenStreetMap-Kacheln (kein API-Key) |
 | Framework | keines |
 | Build | keines |
 | Externe Dependencies | Leaflet CSS + JS (unpkg.com), Google Fonts |
@@ -195,13 +195,13 @@ Alle Kennzahlen (Summe, Netto, Ø, Prozent, Zähler, Break-Even-Datum) werden zu
 (function () {
   if (typeof L === 'undefined') { /* Fallback-Hinweis in #expedition-map */ return; }
   var map = L.map('expedition-map', { center: [47.95, 7.45], zoom: 8, scrollWheelZoom: false });
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { ... }).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { ... }).addTo(map);
   // Pins: VISITS.forEach (ohne repeat) → museumById(v.museumId) → L.marker([m.lat, m.lng], { icon: pinIcon }).bindPopup(...)
 })();
 </script>
 ```
 
-**Tile-Layer:** CartoDB Voyager — kein API-Key, kostenlos für nicht-kommerzielle Nutzung.
+**Tile-Layer:** OpenStreetMap-Standardkacheln — kein API-Key, Attribution „© OpenStreetMap-Mitwirkende“ Pflicht (Tile Usage Policy). CARTO Voyager liefert ohne Key nur „API KEY REQUIRED“ (#34).
 **Marker-Typen:**
 - Rote Kreise (`border-radius:50%`, `background:#c0392b`) = besuchte Museen
 - Goldene Raute (`transform:rotate(45deg)`, `background:#b8860b`) = Heimatbasis Rheinfelden
@@ -244,5 +244,5 @@ Das Prüfskript liest je Karte das Datum aus `📅` (Format wie `fmtDateLong()`)
 - Keine ES Modules — alles inline (außer Leaflet)
 - Google Fonts können offline fehlen (Design-Approximation)
 - Kompassrosen: im Header als Inline-`<svg>`, im Seitenhintergrund (`.page-wrapper`) als SVG-data-URI im CSS
-- **Leaflet.js + CartoDB Tiles**: Karte benötigt Internetzugang — offline nicht verfügbar
+- **Leaflet.js + OSM-Kacheln**: Karte benötigt Internetzugang — offline nicht verfügbar
 - **CHF → EUR:** Einheitlich `Betrag × 1,10` (1 CHF = 1,10 EUR) überall im Projekt

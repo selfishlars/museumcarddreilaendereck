@@ -78,7 +78,7 @@ Zweck: Dediziertes Konto für KI-Automation & MCP-Dienste (NotebookLM).
 |-----------|-----|-------|---------|
 | Leaflet CSS | unpkg.com/leaflet@1.9.4 | Karten-Stylesheet | Karte unsichtbar, Rest der Seite funktioniert |
 | Leaflet JS | unpkg.com/leaflet@1.9.4 | Karten-Logik | Karte leer, Rest der Seite funktioniert |
-| CartoDB Tiles | basemaps.cartocdn.com | Kartenkacheln | Karte grau/leer |
+| OSM Tiles | tile.openstreetmap.org | Kartenkacheln | Karte grau/leer |
 | Google Fonts | fonts.googleapis.com | Schriftarten | Browser-Fallback (serif bzw. monospace, teils Georgia) |
 
 ---
@@ -92,7 +92,7 @@ Zweck: Dediziertes Konto für KI-Automation & MCP-Dienste (NotebookLM).
 | Account-Sperrung | Dediziertes Konto (bereits so) |
 | GitHub Pages DNS-Problem | Repo → Settings → Pages → Custom Domain prüfen |
 | unpkg.com CDN-Ausfall | Leaflet-Karte nicht sichtbar — Rest der Seite intakt |
-| CartoDB Tile-Server-Ausfall | Karte lädt, aber Tiles bleiben grau — Pins noch sichtbar |
+| OSM-Tile-Server-Ausfall | Karte lädt, aber Tiles bleiben grau — Pins noch sichtbar |
 
 ---
 
