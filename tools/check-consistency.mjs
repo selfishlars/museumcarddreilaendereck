@@ -23,8 +23,8 @@ if (start < 0 || end < 0) {
   console.error('FEHLER: Datenquelle (const PASS_COST … function renderStats) in index.html nicht gefunden.');
   process.exit(1);
 }
-const { PASS_COST, thermoScaleMax, COUNTRIES, MUSEUMS, VISITS, computeStats, fmtDateLong } = vm.runInNewContext(
-  `${html.slice(start, end)}\n({ PASS_COST, thermoScaleMax, COUNTRIES, MUSEUMS, VISITS, computeStats, fmtDateLong })`,
+const { PASS_COST, COUNTRIES, MUSEUMS, VISITS, computeStats, fmtDateLong } = vm.runInNewContext(
+  `${html.slice(start, end)}\n({ PASS_COST, COUNTRIES, MUSEUMS, VISITS, computeStats, fmtDateLong })`,
 );
 const byId = new Map(MUSEUMS.map((m) => [m.id, m]));
 const museumOf = (v) => byId.get(v.museumId) || {};
@@ -132,37 +132,27 @@ const dbSum = dbRows.reduce((sum, r) => sum + Number(r[7]), 0);
 check(dbSum === st.total, `DATABASE.MD visits: Summe ${dbSum} € = ${st.total} €`, `DATABASE.MD visits: Summe ${dbSum} € ≠ VISITS ${st.total} €`);
 const dbDates = dbRows.map((r) => r[3]).sort().join();
 check(dbDates === VISITS.map((v) => v.date).sort().join(), 'DATABASE.MD visits: Daten stimmen', 'DATABASE.MD visits: Daten weichen von VISITS ab');
-const summary = Object.fromEntries(
-  db.slice(db.indexOf('## TABELLE: savings_summary')).split('\n').filter((l) => /^\|\s*[a-z_]+\s*\|/.test(l)).map((l) => {
-    const c = l.split('|').map((x) => x.trim());
-    return [c[1], c[2]];
-  }),
-);
-const expectSummary = {
-  total_savings: de(st.total, 2),
-  pass_cost: de(PASS_COST, 2),
-  net_savings: de(st.net, 2),
-  visits_count: String(n),
-  avg_savings_per_visit: de(st.avg, 2),
-  thermometer_pct: de((st.total / thermoScaleMax(st.total)) * 100, 2),
-  thermometer_scale_max: de(thermoScaleMax(st.total), 2),
-  break_even_marker_pct: de((PASS_COST / thermoScaleMax(st.total)) * 100, 2),
-  break_even_pct: de(st.bePct, 2),
-};
-for (const [key, want] of Object.entries(expectSummary)) {
-  check(summary[key] === want, `DATABASE.MD savings_summary.${key} = ${want}`, `DATABASE.MD savings_summary.${key}: „${summary[key]}“ ≠ erwartet „${want}“`);
-}
 const dbPairs = dbRows.map((r) => `${r[3]} ${r[2]}`).sort().join();
 check(dbPairs === VISITS.map((v) => `${v.date} ${v.museumId}`).sort().join(), 'DATABASE.MD visits: museum_id = VISITS.museumId', 'DATABASE.MD visits: museum_id weicht von VISITS.museumId ab');
 check(!/^### Besucht|^\|\s*(CH|DE|FR)-\d+\s*\|\s*[^|]*\|\s*[^|]*\|\s*(CH|DE|FR)\s*\|/m.test(db), 'DATABASE.MD: keine Museumstabellen (Museumsdaten nur in MUSEUMS)', 'DATABASE.MD: Museumstabelle gefunden — Museumsdaten gehören nach MUSEUMS in index.html');
-check(new RegExp(`Datenstand Besuche: ${n} `).test(db), 'DATABASE.MD: Datenstand-Zähler', `DATABASE.MD: „Datenstand Besuche“ ≠ ${n}`);
+check(!/savings_summary|Gesamtersparnis:|Datenstand Besuche/.test(db), 'DATABASE.MD: keine abgeleiteten Summen (Kennzahlen nur aus VISITS)', 'DATABASE.MD: abgeleitete Summe gefunden (savings_summary/Gesamtersparnis/Datenstand) — Kennzahlen nur aus VISITS');
 
-// ── 4. PERSOENLICHE-NOTIZEN.MD ───────────────────────────────────────────────
+// ── 4. MEMORY.MD: Einstieg ohne Bilanz, Passkosten = PASS_COST ────────────
+const mem = read('MEMORY.MD');
+check(
+  !/^#{2,4} .*Besuch \d+|Bisher gespart|Netto-Ersparnis|Gesamtersparnis/m.test(mem),
+  'MEMORY.MD: keine Bilanz und kein Besuchsprotokoll',
+  'MEMORY.MD: Bilanzzahlen oder Besuchsprotokoll gefunden — gehören nicht in den Einstieg',
+);
+const memCost = (mem.match(/(\d+) € = (\d+) €/) || []).slice(1).map(Number);
+check(memCost[0] * 2 === PASS_COST && memCost[1] === PASS_COST, `MEMORY.MD: Passkosten ${PASS_COST} € = PASS_COST`, `MEMORY.MD: Passkosten „${memCost.join(' → ')}“ passen nicht zu PASS_COST ${PASS_COST}`);
+
+// ── 5. PERSOENLICHE-NOTIZEN.MD ───────────────────────────────────────────────
 const notes = read('PERSOENLICHE-NOTIZEN.MD');
 const noteHeads = (notes.match(/^## Besuch \d+:/gm) || []).length;
 check(noteHeads === n, `PERSOENLICHE-NOTIZEN.MD: ${n} Einträge`, `PERSOENLICHE-NOTIZEN.MD: ${noteHeads} Einträge ≠ ${n}`);
 
-// ── 5. Doku ohne veraltbare Kennzahlen ───────────────────────────────────────
+// ── 6. Doku ohne veraltbare Kennzahlen ───────────────────────────────────────
 for (const file of ['MEMORY.MD', 'docs/adm/ARCHITEKTUR.MD', 'docs/usr/ADMIN-BEREICH.MD']) {
   const txt = read(file);
   check(!/const savings\s*=\s*\d+/.test(txt) && !/aktueller Wert:\s*\d+/.test(txt), `${file}: keine festen Kennzahlen`, `${file}: feste Kennzahl (const savings / aktueller Wert) gefunden — auf VISITS verweisen`);

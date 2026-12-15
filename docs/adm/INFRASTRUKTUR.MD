@@ -1,14 +1,14 @@
 ---
 name: INFRASTRUKTUR.MD
-description: Infrastructure and operations runbook for deployment, hosting, networking, and service operations. Documents deployment flow, health checks, operational commands, and recovery procedures without exposing secrets.
-beschreibung: Infrastruktur- und Betriebs-Runbook für Deployment, Hosting, Netzwerk und Service-Betrieb. Dokumentiert Deploy-Fluss, Health-Checks, operative Befehle und Recovery-Abläufe ohne sensible Zugangsdaten.
+description: Hosting, deployment flow, CI check, external CDN dependencies and MCP servers used by the project.
+beschreibung: Hosting, Deploy-Ablauf, CI-Prüfung, externe CDN-Abhängigkeiten und genutzte MCP-Server des Projekts.
 ---
 
 # INFRASTRUKTUR.MD — Museums-PASS Dreiländereck
 
 ## ZWECK UND BESCHREIBUNG DIESER DATEI
 
-Betriebsdokumentation für Deployment, Hosting und externe Dienste. MCP-Server: `MCP-INFOS.MD`.
+Betriebsdokumentation: Hosting, Deployment, CI, externe Dienste, MCP-Server. Einzige Quelle für den Deploy-Ablauf.
 
 ---
 
@@ -32,13 +32,15 @@ Statische Seite auf GitHub Pages mit eigener Domain (`CNAME`); Deploy per `git p
 **Deploy-Fluss:**
 ```bash
 node tools/check-consistency.mjs
-git add index.html DATABASE.MD   # (+ ggf. weitere)
-git commit -m "feat: ... (MUSEUM-ISSUE-00NN, #NN)"
+git add index.html DATABASE.MD PERSOENLICHE-NOTIZEN.MD   # je nach Änderung
+git commit -m "feat: Besuch N — Museum XY (MUSEUM-ISSUE-00NN, #NN)"
 git pull --rebase && git push
 # → GitHub Pages deployt automatisch (~60 s)
 ```
 
 Commit und Push nur auf Anweisung; vorher Checkliste (Regelwerk Abschnitt 5 + Projektzusatz in `AGENTS.md`).
+
+**CI:** GitHub Action `.github/workflows/check.yml` führt `node tools/check-consistency.mjs` bei jedem Push und Pull Request aus. Ein roter Lauf blockiert das Pages-Deployment nicht, zeigt aber den inkonsistenten Stand im Repo an; dann sofort beheben.
 
 ---
 
@@ -61,3 +63,15 @@ Commit und Push nur auf Anweisung; vorher Checkliste (Regelwerk Abschnitt 5 + Pr
 | unpkg.com CDN-Ausfall | Leaflet-Karte nicht sichtbar — Rest der Seite intakt |
 | OSM-Tile-Server-Ausfall | Karte lädt, aber Tiles bleiben grau — Pins noch sichtbar |
 
+---
+
+## MCP-SERVER
+
+Weitere Server einrichten nur nach Freigabe des Users. Prüfung: `claude mcp list`.
+
+| MCP-Server | Einrichtung | Zweck |
+|------------|-------------|-------|
+| playwright | Claude-Code-Plugin `playwright` | Darstellung prüfen, Screenshots; `file://` ist gesperrt, lokal per `python3 -m http.server 8000` |
+| context7 | Claude-Code-Plugin `context7` | Aktuelle Doku zu Bibliotheken (z. B. Leaflet) |
+
+GitHub läuft über `gh`, nicht über MCP. Recherche mit NotebookLM: Skill `notebooklm-research` der Werkzeugkiste.

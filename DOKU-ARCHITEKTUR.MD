@@ -19,11 +19,12 @@ Je Thema genau eine Datei; alle anderen verweisen.
 | Thema | Kanonische Quelle |
 |-------|-------------------|
 | Museums- und Besuchsdaten, alle Kennzahlen | `MUSEUMS`, `VISITS` in `index.html` |
-| Bilanz, Besuchstabelle, Preis-/Ersparnis-/Distanz-Regeln, CHF-Kurs | `DATABASE.MD` |
+| Besuchstabelle, Preis-/Ersparnis-/Distanz-Regeln, CHF-Kurs | `DATABASE.MD` |
 | Erlebnisse je Besuch | `PERSOENLICHE-NOTIZEN.MD` (plus Besuchskarte in `index.html`) |
 | Checkliste neuer Besuch, neues Museum | `docs/usr/ADMIN-BEREICH.MD` |
 | Thermometer-Logik, Datenmodell, technische Randbedingungen | `docs/adm/ARCHITEKTUR.MD` |
 | Commit-Checkliste | Regelwerk Abschnitt 5, Projektzusatz in `AGENTS.md` |
+| Deploy-Ablauf, MCP-Server | `docs/adm/INFRASTRUKTUR.MD` |
 
 ---
 
@@ -37,16 +38,15 @@ Alle Dateien sind in git (außer `.claude/`, gitignored).
 | `AGENTS.md` | Coding-Konventionen, Projektzusatz Commit-Checkliste | Tech-Stack- oder Konventions-Änderung |
 | `CLAUDE.md`, `GEMINI.md` | Verweise auf `MEMORY.MD` und Regelwerk | — |
 | `DOKU-ARCHITEKTUR.MD` | Diese Datei | Neue Datei, geänderte Zuständigkeit |
-| `DATABASE.MD` | Pässe, Besuche, Bilanz, Konventionen | Neuer Besuch, geänderte Rechenregel |
+| `DATABASE.MD` | Pässe, Besuchstabelle, Konventionen | Neuer Besuch, geänderte Rechenregel |
 | `PERSOENLICHE-NOTIZEN.MD` | Erlebnisse je Besuch | Neuer Besuch |
 | `index.html` | Gesamte App (CSS + JS inline) | Jede inhaltliche Änderung |
 | `CNAME` | Custom Domain für GitHub Pages | Domain-Wechsel |
 | `tools/check-consistency.mjs` | Prüft `MUSEUMS`/`VISITS` (Schema, Verweise) und `index.html` ↔ Doku | Neues Datenfeld, neue Kennzahl oder Doku-Tabelle |
 | `.doku-check` | Ausnahmen für `doku-check` (Eigennamen, Datentabellen) | Neue Ausnahme |
-| `docs/adm/ARCHITEKTUR.MD` | Technische Architektur | Neue Sektion, JS-Änderung |
-| `docs/adm/INFRASTRUKTUR.MD` | Hosting, Deployment, externe Dienste | Deploy- oder CDN-Änderung |
-| `docs/adm/MCP-INFOS.MD` | Genutzte MCP-Server | MCP neu, entfernt, geändert |
-| `docs/usr/APP-NAVIGATION.MD` | Seitenaufbau aus Nutzersicht | UI-Änderung |
+| `docs/adm/ARCHITEKTUR.MD` | Seitenaufbau (auch Nutzersicht), Datenmodell, Logik | Neue Sektion, UI- oder JS-Änderung |
+| `docs/adm/INFRASTRUKTUR.MD` | Hosting, Deploy-Ablauf, CI, CDN, MCP-Server | Deploy-, CDN- oder MCP-Änderung |
+| `.github/workflows/check.yml` | CI: Prüfskript bei Push und PR | Prüfaufruf ändert sich |
 | `docs/usr/ADMIN-BEREICH.MD` | Pflege-Abläufe | Neuer oder geänderter Pflegeschritt |
 
 ---
@@ -55,9 +55,9 @@ Alle Dateien sind in git (außer `.claude/`, gitignored).
 
 | Wenn X geändert wird… | …dann diese Dateien aktualisieren |
 |-----------------------|----------------------------------|
-| Neuer Besuch | `index.html` (`MUSEUMS`, `VISITS`, Besuchskarte), `DATABASE.MD` (`visits`, `savings_summary`, Datenstand), `PERSOENLICHE-NOTIZEN.MD` |
+| Neuer Besuch | `index.html` (`MUSEUMS`, `VISITS`, Besuchskarte), `DATABASE.MD` (`visits`), `PERSOENLICHE-NOTIZEN.MD` |
 | Neues Museum / Preis | `index.html` (`MUSEUMS`) |
 | Rechenregel / Thermometer | `index.html`, `docs/adm/ARCHITEKTUR.MD`, ggf. `DATABASE.MD` und Prüfskript |
-| MCP-Server | `docs/adm/MCP-INFOS.MD` |
+| MCP-Server, Deployment | `docs/adm/INFRASTRUKTUR.MD` |
 | Neue Doku-Datei | `DOKU-ARCHITEKTUR.MD`, `MEMORY.MD` (Routing) |
 | Issue-Tracking-Verfahren | `MEMORY.MD` |

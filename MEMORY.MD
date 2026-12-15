@@ -1,7 +1,7 @@
 ---
 name: MEMORY.MD
-description: Central orchestration and routing hub for the entire project documentation. Defines the active issue-tracking method (GitHub Issues), project goal, document-routing entry points, and mandatory operating rules for AI sessions.
-beschreibung: Zentrale Orchestrierungs- und Routing-Datei der gesamten Projektdokumentation. Definiert das aktive Issue-Tracking-Verfahren (GitHub Issues), das Projekt-Zielbild, Doku-Routing-Einstiegspunkte und verbindliche Betriebsregeln für KI-Sessions.
+description: Entry point of the project: goal, issue tracking, routing to the entry documents, core rules and pass data.
+beschreibung: Einstieg des Projekts: Zielbild, Issue-Tracking, Verweise auf die Einstiegsdokumente, Kernregeln und Pass-Daten.
 ---
 
 # MEMORY.MD — Museums-PASS Dreiländereck Logbuch
@@ -30,21 +30,12 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 
 ## DOKU-ROUTING
 
-Inventar mit Update-Pflichten: `DOKU-ARCHITEKTUR.MD`.
-
-| Datei | Zweck |
+| Wofür | Datei |
 |-------|-------|
-| `MEMORY.MD` | Diese Datei — Einstieg, Routing, Kernregeln |
-| `AGENTS.md` | Coding-Konventionen, Projektzusatz zur Commit-Checkliste |
-| `DOKU-ARCHITEKTUR.MD` | Datei-Inventar, Update-Matrix |
-| `DATABASE.MD` | Pässe, Besuche, Bilanz, Preis- und Distanz-Konventionen |
-| `PERSOENLICHE-NOTIZEN.MD` | Erlebnisse und Highlights je Besuch |
-| `docs/adm/ARCHITEKTUR.MD` | Aufbau der `index.html`, Datenmodell, Thermometer-Logik, Karte |
-| `docs/adm/INFRASTRUKTUR.MD` | Hosting, Deployment, externe Dienste |
-| `docs/adm/MCP-INFOS.MD` | Genutzte MCP-Server |
-| `docs/usr/APP-NAVIGATION.MD` | Seitenaufbau aus Nutzersicht |
-| `docs/usr/ADMIN-BEREICH.MD` | Pflege: neuer Besuch, neues Museum, Deployment |
-| `tools/check-consistency.mjs` | Konsistenzprüfung `index.html` ↔ Doku |
+| Code-Konventionen, Projektzusatz Commit-Checkliste | `AGENTS.md` |
+| Neuer Besuch, neues Museum (Pflege) | `docs/usr/ADMIN-BEREICH.MD` |
+| Rechenregeln, Besuchstabelle | `DATABASE.MD` |
+| Alle weiteren Dateien, Zuständigkeiten, Update-Matrix | `DOKU-ARCHITEKTUR.MD` |
 
 ---
 
@@ -70,12 +61,12 @@ Inventar mit Update-Pflichten: `DOKU-ARCHITEKTUR.MD`.
 | Live-URL | https://museum.hertenbw.de (CNAME → GitHub Pages) |
 | GitHub Pages | https://selfishlars.github.io/museumcarddreilaendereck/ |
 
-Aktuelle Bilanz und Besuche: `DATABASE.MD`. Neuer Besuch: `docs/usr/ADMIN-BEREICH.MD`.
+Aktuelle Bilanz: Live-Seite (berechnet aus `VISITS`). Neuer Besuch: `docs/usr/ADMIN-BEREICH.MD`.
 
 ---
 
 ## MCP, WERKZEUGE UND NEXTCLOUD
 
-- MCP-Server: `docs/adm/MCP-INFOS.MD`. GitHub über `gh`, keine projektspezifischen SSH-Verbindungen.
+- MCP-Server: `docs/adm/INFRASTRUKTUR.MD`. GitHub über `gh`, keine projektspezifischen SSH-Verbindungen.
 - Regelwerk und Werkzeuge: `~/Projects/werkzeugkiste/README.MD`
 - Nextcloud-Zugriff der KI: `~/Projects/werkzeugkiste/docs/NEXTCLOUD-ZUGRIFF.MD`

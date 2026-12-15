@@ -1,14 +1,14 @@
 ---
 name: ARCHITEKTUR.MD
 description: Technical architecture and data model reference for implementation work. Contains schemas, service boundaries, workflow logic, core hooks/APIs, and major technical constraints for safe and consistent changes.
-beschreibung: Technische Architektur- und Datenmodell-Referenz für die Implementierung. Enthält Schemata, Workflow-Logik, zentrale Hooks/APIs und wesentliche technische Randbedingungen.
+beschreibung: Architektur- und Datenmodell-Referenz der index.html mit Seitenaufbau aus Nutzersicht, Schemata, Berechnungslogik und technischen Randbedingungen.
 ---
 
 # ARCHITEKTUR.MD — Museums-PASS Dreiländereck
 
 ## ZWECK UND BESCHREIBUNG DIESER DATEI
 
-Technische Referenz für die Implementierung der `index.html`. Enthält Aufbau, CSS-System, JS-Logik und Datenmodell.
+Referenz für die `index.html`: Seitenaufbau (auch aus Nutzersicht), CSS-System, JS-Logik, Datenmodell, Thermometer, Karte.
 
 ---
 
@@ -50,6 +50,18 @@ Alles liegt in `.page-wrapper` (Hintergrund: Kompassrosen-Muster als SVG-data-UR
 8. `<footer class="page-footer">` — Gültigkeitszeitraum, „Zuletzt aktualisiert“ (`#footer-updated`)
 9. `<script>` (inline) — Datenquelle und Logik (siehe JAVASCRIPT-FUNKTIONEN)
 10. `<script src="leaflet.js">` + `<script>` mit Leaflet-IIFE
+
+---
+
+## NUTZERSICHT
+
+1. **Überblick:** Header und Stat-Karten zeigen den aktuellen Stand
+2. **Fortschritt:** Thermometer — Kugel unten = 0 €, rote Füllung unter Break-Even (258 €), grüne ab Break-Even, grüne Linie mit 🎯 = Break-Even
+3. **Karte:** Pins der besuchten Museen; Popup mit Datum, Ersparnis und ggf. Wiederholungsbesuch
+4. **Vergangene Besuche:** Tagebuch mit einer Karte je Besuch (Farbe nach Land, neueste oben)
+5. **Planung:** Museumsliste je Land (Top 5 nach Preis, Rest nach Distanz) und Top 20 nach Distanz
+   - Preis = was 2 Erw. + 2 Kinder ohne Pass zahlen würden; `CHF XX · YY €` umgerechnet mit 1 CHF = 1,10 €; `~XX €*` = ca.-Wert (vor Besuch prüfen)
+   - Besuchte Museen nur unter „Bereits besucht“ (grüner Rahmen, „✓ Besucht“); bewusst ausgeschlossene ausgegraut („— Uninteressant“)
 
 ---
 
@@ -159,7 +171,7 @@ Bei Gleichstand entscheidet die Reihenfolge im Array.
 - `museumId` verweist auf `MUSEUMS`; das Museum braucht `lat`/`lng`
 - `repeat: true` — Wiederholungsbesuch (gleiche `museumId` wie ein früherer Erstbesuch). Zählt in Ersparnis und Besuche, nicht in „Entdeckte Museen“, „Bereits besucht“ und Karten-Pins; das Popup des Erstbesuchs listet ihn mit
 
-Alle Kennzahlen (Summe, Netto, Ø, Prozent, Zähler, Break-Even-Datum) werden zur Laufzeit daraus berechnet — nirgends von Hand pflegen. Aktuelle Werte: siehe `DATABASE.MD` (`savings_summary`) bzw. die Seite selbst. Konsistenz mit der Doku prüft `node tools/check-consistency.mjs`.
+Alle Kennzahlen (Summe, Netto, Ø, Prozent, Zähler, Break-Even-Datum) werden zur Laufzeit daraus berechnet — nirgends von Hand pflegen. Aktuelle Werte: die Seite selbst. Konsistenz mit der Doku prüft `node tools/check-consistency.mjs`.
 
 **Berechnungslogik:**
 - Skalenende: `thermoScaleMax(total)` = max(`THERMO_MAX` 600 €, `total` auf `THERMO_STEP` 100 € aufgerundet)

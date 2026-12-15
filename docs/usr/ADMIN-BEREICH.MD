@@ -1,14 +1,14 @@
 ---
 name: ADMIN-BEREICH.MD
-description: User-facing administration guide documenting access control, operational admin actions, permission behavior, and constraints relevant to administrative workflows.
-beschreibung: Nutzerorientierter Admin-Leitfaden mit Pflegeanleitung, administrativen Arbeitsabläufen und Einschränkungen für den sicheren Betrieb.
+description: Maintenance guide for the site: adding visits and museums, marking museums as uninteresting, access roles.
+beschreibung: Pflegeanleitung der Seite: neuer Besuch, neues Museum, Museum als uninteressant markieren, Zugriffsrollen.
 ---
 
 # ADMIN-BEREICH.MD — Museums-PASS Dreiländereck
 
 ## ZWECK UND BESCHREIBUNG DIESER DATEI
 
-Pflegeanleitung für den Betrieb der Seite. Wer darf was, wie werden Daten aktualisiert.
+Pflegeanleitung der Seite: wer darf was, wie werden Daten aktualisiert. Deployment: `docs/adm/INFRASTRUKTUR.MD`.
 
 ---
 
@@ -35,9 +35,9 @@ Kanonische Checkliste. Alle Kennzahlen entstehen aus `MUSEUMS` und `VISITS` in `
 1. **Museum in `MUSEUMS`** (Abschnitt „DATENQUELLE“) suchen oder anlegen; Pflicht für Besuche: `lat`/`lng` (offizielle Adresse); Preis prüfen; optional `mapName` (kürzerer Name im Karten-Popup)
 2. **`VISITS`-Eintrag am Ende:** `date`, `museumId`, `savings` (ganzzahlig in €; Rechenregeln: `DATABASE.MD`, Abschnitt „Konventionen“). Daraus entstehen automatisch Stat-Karten, Thermometer, Header, Footer-Datum, „Bereits besucht“, Karten-Pin und Break-Even-Datum. **Wiederholungsbesuch:** gleiche `museumId` plus `repeat: true` (zählt in Ersparnis und Besuche, nicht in „Entdeckte Museen“, „Bereits besucht“ und Pins; das Popup des Erstbesuchs zeigt ihn mit)
 3. **Besuchskarte:** neues `<div class="visit-card swiss|france|germany">` als erstes Kind in `.visit-log`; Datum, Ersparnis-Badge und `📊 Besucher/Jahr` (Pflichtfeld, recherchieren)
-4. **Doku:** `DATABASE.MD` (`visits` mit `museum_id`, `savings_summary`, Zeile „Datenstand Besuche“), `PERSOENLICHE-NOTIZEN.MD`
+4. **Doku:** `DATABASE.MD` (Zeile in `visits` mit `museum_id`), `PERSOENLICHE-NOTIZEN.MD`
 5. **`node tools/check-consistency.mjs`** — muss grün sein
-6. **Issue** mit `ergebnis:erledigt` schließen
+6. **Commit und Push** nach `docs/adm/INFRASTRUKTUR.MD` (nur auf Anweisung), dann Issue mit `ergebnis:erledigt` schließen
 
 ---
 
@@ -59,17 +59,3 @@ Wenn ein Museum nach Recherche oder Besuch bewusst als uninteressant eingestuft 
 2. Preis für 2 Erw. + 2 Kinder: `price { amount, currency, eur, approx, basis, source, asOf }`, sonst `free: true` oder `priceNote`
 3. Zähler und Sortierung berechnet die Seite
 4. `node tools/check-consistency.mjs` ausführen
-
----
-
-## DEPLOYMENT
-
-Commit und Push nur auf Anweisung, vorher Checkliste (Regelwerk Abschnitt 5 + Projektzusatz in `AGENTS.md`).
-
-```bash
-node tools/check-consistency.mjs
-git add index.html DATABASE.MD PERSOENLICHE-NOTIZEN.MD   # je nach Änderung
-git commit -m "feat: Besuch N — Museum XY (MUSEUM-ISSUE-00NN, #NN)"
-git pull --rebase && git push
-```
-→ GitHub Pages deployt automatisch (~60 s)
