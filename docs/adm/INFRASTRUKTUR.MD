@@ -8,7 +8,7 @@ beschreibung: Infrastruktur- und Betriebs-Runbook für Deployment, Hosting, Netz
 
 ## ZWECK UND BESCHREIBUNG DIESER DATEI
 
-Betriebsdokumentation für Deployment, Hosting und externe Dienste.
+Betriebsdokumentation für Deployment, Hosting und externe Dienste. MCP-Server: `MCP-INFOS.MD`.
 
 ---
 
@@ -32,43 +32,13 @@ Statische Seite auf GitHub Pages mit eigener Domain (`CNAME`); Deploy per `git p
 **Deploy-Fluss:**
 ```bash
 node tools/check-consistency.mjs
-git add index.html MEMORY.MD   # (+ ggf. weitere)
+git add index.html DATABASE.MD   # (+ ggf. weitere)
 git commit -m "feat: ... (MUSEUM-ISSUE-00NN, #NN)"
 git pull --rebase && git push
-# → GitHub Pages deployt automatisch (~30–90 Sekunden)
+# → GitHub Pages deployt automatisch (~60 s)
 ```
 
-Commit und Push nur auf Anweisung; vorher Checkliste in `AGENTS.md`.
-
----
-
-## NOTEBOOKLM (CLI)
-
-→ Status und weitere Dienste: [MCP-INFOS.MD](./MCP-INFOS.MD)
-
-| Eigenschaft | Detail |
-|-------------|--------|
-| Implementierung | `jacob-bd/notebooklm-mcp-cli` (Paket `notebooklm-mcp-cli`) |
-| Installiert | via pipx; Befehle `nlm` und `notebooklm-mcp` in `~/.local/bin` |
-| Nutzung | CLI `nlm` (Skill `notebooklm-research`); als MCP-Server in Claude Code nicht registriert |
-
-**Auth-Wartung:**
-```bash
-nlm login          # Login erneuern falls Cookies abgelaufen
-```
-Cookies laufen typischerweise nach einigen Wochen ab.
-
-**Rückbau falls nötig:**
-```bash
-pipx uninstall notebooklm-mcp-cli
-```
-
----
-
-## GOOGLE-KONTO FÜR AUTOMATION
-
-Zweck: Dediziertes Konto für KI-Automation & MCP-Dienste (NotebookLM).
-→ Zugangsdaten in 1Password (`~/Projects/werkzeugkiste/docs/1PASSWORD-ZUGRIFF.MD`).
+Commit und Push nur auf Anweisung; vorher Checkliste (Regelwerk Abschnitt 5 + Projektzusatz in `AGENTS.md`).
 
 ---
 
@@ -87,15 +57,7 @@ Zweck: Dediziertes Konto für KI-Automation & MCP-Dienste (NotebookLM).
 
 | Risiko | Mitigation |
 |--------|-----------|
-| Google bricht NotebookLM-API | Repo beobachten, ggf. `pipx install notebooklm-mcp-cli --force` |
-| NotebookLM-Cookies ablaufen | `nlm login` erneut ausführen |
-| Account-Sperrung | Dediziertes Konto (bereits so) |
 | GitHub Pages DNS-Problem | Repo → Settings → Pages → Custom Domain prüfen |
 | unpkg.com CDN-Ausfall | Leaflet-Karte nicht sichtbar — Rest der Seite intakt |
 | OSM-Tile-Server-Ausfall | Karte lädt, aber Tiles bleiben grau — Pins noch sichtbar |
 
----
-
-## GEPLANTE ERWEITERUNGEN
-
-Aktuell keine offenen Erweiterungen.

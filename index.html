@@ -2522,9 +2522,9 @@
 
   // Länder in Anzeigereihenfolge; note = Hinweiszeile unter dem Sektionskopf
   const COUNTRIES = [
-    { code: 'CH', flag: '🇨🇭', name: 'Schweiz', note: '* Regelpreise ohne Museums-PASS · 2 Erw. + 2 Kinder (7 &amp; 9 J.) · Familienticket wo verfügbar · Angaben ca.<br>* CHF-Preise in € umgerechnet mit Kurs 1 CHF = 1.10 EUR' },
-    { code: 'DE', flag: '🇩🇪', name: 'Deutschland', note: '* Regelpreise ohne Museums-PASS · 2 Erw. + 2 Kinder (7 &amp; 9 J.) · Familienticket wo verfügbar · Angaben ca.' },
-    { code: 'FR', flag: '🇫🇷', name: 'Frankreich', note: '* Regelpreise ohne Museums-PASS · 2 Erw. + 2 Kinder (7 &amp; 9 J.) · Familienticket wo verfügbar · Angaben ca.' }
+    { code: 'CH', flag: '🇨🇭', name: 'Schweiz', note: '* Regelpreise ohne Museums-PASS · 2 Erw. + 2 Kinder · Familienticket wo verfügbar · Angaben ca.<br>* CHF-Preise in € umgerechnet mit Kurs 1 CHF = 1.10 EUR' },
+    { code: 'DE', flag: '🇩🇪', name: 'Deutschland', note: '* Regelpreise ohne Museums-PASS · 2 Erw. + 2 Kinder · Familienticket wo verfügbar · Angaben ca.' },
+    { code: 'FR', flag: '🇫🇷', name: 'Frankreich', note: '* Regelpreise ohne Museums-PASS · 2 Erw. + 2 Kinder · Familienticket wo verfügbar · Angaben ca.' }
   ];
 
   // Museum: id (Land aus Präfix), flag, name, city (nur Ort), dist (km), url, optional web (Linktext),
@@ -3035,7 +3035,7 @@
       .bindPopup('<div style="font-family:Georgia,serif;font-size:13px;line-height:1.5"><strong>' + m.flag + ' ' + escHtml(m.mapName || m.name) + '</strong><br><span style="color:#555;font-size:11px">' + escHtml(m.city) + ' &middot; ' + fmtDate(v.date) + ' &middot; ' + v.savings + ' &euro; gespart' + beNote + againNote + '</span></div>');
   });
 
-  L.marker([47.5597, 7.7959], { icon: homeIcon }).addTo(map)
+  L.marker([47.5606, 7.7871], { icon: homeIcon }).addTo(map)
     .bindPopup('<div style="font-family:Georgia,serif;font-size:13px"><strong>&#127968; Heimatbasis (Dummy)</strong><br><span style="color:#555;font-size:11px">Rheinfelden (DE)</span></div>');
 })();
 </script>

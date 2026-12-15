@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Konsistenzprüfung: index.html (MUSEUMS + VISITS = Wahrheitsquelle) gegen Doku und Seitenstruktur.
 // Aufruf: node tools/check-consistency.mjs   (Exit-Code 1 bei Abweichungen)
-// Keine Abhängigkeiten. Siehe AGENTS.md (Pre-Commit-Checkliste).
+// Keine Abhängigkeiten. Pflicht vor Commit (AGENTS.md, Projektzusatz).
 
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -157,23 +157,13 @@ check(dbPairs === VISITS.map((v) => `${v.date} ${v.museumId}`).sort().join(), 'D
 check(!/^### Besucht|^\|\s*(CH|DE|FR)-\d+\s*\|\s*[^|]*\|\s*[^|]*\|\s*(CH|DE|FR)\s*\|/m.test(db), 'DATABASE.MD: keine Museumstabellen (Museumsdaten nur in MUSEUMS)', 'DATABASE.MD: Museumstabelle gefunden — Museumsdaten gehören nach MUSEUMS in index.html');
 check(new RegExp(`Datenstand Besuche: ${n} `).test(db), 'DATABASE.MD: Datenstand-Zähler', `DATABASE.MD: „Datenstand Besuche“ ≠ ${n}`);
 
-// ── 4. MEMORY.MD ─────────────────────────────────────────────────────────────
-const mem = read('MEMORY.MD');
-const memCell = (label) => (mem.match(new RegExp(`\\|\\s*${label}\\s*\\|\\s*([^|]+?)\\s*\\|`)) || [])[1] || '';
-check(memCell('Bisher gespart') === `~${st.total} €`, 'MEMORY.MD: Bisher gespart', `MEMORY.MD: „Bisher gespart“ = „${memCell('Bisher gespart')}“ ≠ ~${st.total} €`);
-check(memCell('Netto-Ersparnis').startsWith(`~${st.net} €`), 'MEMORY.MD: Netto-Ersparnis', `MEMORY.MD: Netto-Ersparnis „${memCell('Netto-Ersparnis')}“ ≠ ~${st.net} €`);
-check(memCell('Besuche') === String(n), 'MEMORY.MD: Besuche', `MEMORY.MD: Besuche „${memCell('Besuche')}“ ≠ ${n}`);
-check(memCell('Ø Ersparnis/Besuch') === `~${Math.round(st.avg)} €`, 'MEMORY.MD: Ø/Besuch', `MEMORY.MD: Ø/Besuch „${memCell('Ø Ersparnis/Besuch')}“ ≠ ~${Math.round(st.avg)} €`);
-const memHeads = (mem.match(/^#### Besuch \d+:/gm) || []).length;
-check(memHeads === n, `MEMORY.MD: ${n} Besuchsprotokolle`, `MEMORY.MD: ${memHeads} Besuchsprotokolle ≠ ${n}`);
-
-// ── 5. PERSOENLICHE-NOTIZEN.MD ───────────────────────────────────────────────
+// ── 4. PERSOENLICHE-NOTIZEN.MD ───────────────────────────────────────────────
 const notes = read('PERSOENLICHE-NOTIZEN.MD');
 const noteHeads = (notes.match(/^## Besuch \d+:/gm) || []).length;
 check(noteHeads === n, `PERSOENLICHE-NOTIZEN.MD: ${n} Einträge`, `PERSOENLICHE-NOTIZEN.MD: ${noteHeads} Einträge ≠ ${n}`);
 
-// ── 6. Doku ohne veraltbare Kennzahlen ───────────────────────────────────────
-for (const file of ['docs/adm/ARCHITEKTUR.MD', 'docs/usr/ADMIN-BEREICH.MD']) {
+// ── 5. Doku ohne veraltbare Kennzahlen ───────────────────────────────────────
+for (const file of ['MEMORY.MD', 'docs/adm/ARCHITEKTUR.MD', 'docs/usr/ADMIN-BEREICH.MD']) {
   const txt = read(file);
   check(!/const savings\s*=\s*\d+/.test(txt) && !/aktueller Wert:\s*\d+/.test(txt), `${file}: keine festen Kennzahlen`, `${file}: feste Kennzahl (const savings / aktueller Wert) gefunden — auf VISITS verweisen`);
 }

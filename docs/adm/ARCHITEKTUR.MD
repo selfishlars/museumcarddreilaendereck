@@ -88,7 +88,7 @@ Kommentar-Separatoren im CSS:
 | `flag` | ✅ | Flagge, muss zum Land passen |
 | `name` | ✅ | eindeutig |
 | `city` | ✅ | nur Ortsname, ohne Land; `buildTop20()` begrenzt Einträge mit `'Basel'` |
-| `dist` | — | gerundete Straßendistanz in km von der Dummy-Referenzadresse Rheinfelden (Baden); ohne `dist` nicht in Top 20 |
+| `dist` | — | gerundete Straßendistanz in km vom Bezugspunkt (Methode: `DATABASE.MD`); ohne `dist` nicht in Top 20 |
 | `url`, `web` | — | Website; `web` = abweichender Linktext (sonst Domain aus `url`) |
 | `price` | — | `{ amount, currency: 'CHF'\|'EUR', eur, approx, basis, source, asOf }` für 2 Erw. + 2 Kinder; EUR: `amount = eur`, CHF: `eur ≈ amount × 1,10` |
 | `free` | — | `true` = kostenlos (statt `price`) |
@@ -201,7 +201,7 @@ Alle Kennzahlen (Summe, Netto, Ø, Prozent, Zähler, Break-Even-Datum) werden zu
 </script>
 ```
 
-**Tile-Layer:** OpenStreetMap-Standardkacheln — kein API-Key, Attribution „© OpenStreetMap-Mitwirkende“ Pflicht (Tile Usage Policy). CARTO Voyager liefert ohne Key nur „API KEY REQUIRED“ (#34).
+**Tile-Layer:** OpenStreetMap-Standardkacheln — kein API-Key, Attribution „© OpenStreetMap-Mitwirkende“ Pflicht (Tile Usage Policy).
 **Marker-Typen:**
 - Rote Kreise (`border-radius:50%`, `background:#c0392b`) = besuchte Museen
 - Goldene Raute (`transform:rotate(45deg)`, `background:#b8860b`) = Heimatbasis Rheinfelden
@@ -210,7 +210,7 @@ Alle Kennzahlen (Summe, Netto, Ø, Prozent, Zähler, Break-Even-Datum) werden zu
 
 **Sicherheit/Robustheit:** Leaflet-CSS/JS mit SRI-Hash (`integrity`, `crossorigin`). Lädt Leaflet nicht, zeigt `#expedition-map` einen Fallback-Hinweis statt einer leeren Fläche.
 
-**Koordinaten der Pins (WGS84):** stehen in `MUSEUMS` (`lat`/`lng`, Quelle: offizielle Adresse/GPS-Angabe des Museums). Heimatbasis: Dummy-Pin Rheinfelden (DE) 47.5597 / 7.7959 (bewusst ungenau, Datenschutz).
+**Koordinaten der Pins (WGS84):** stehen in `MUSEUMS` (`lat`/`lng`, Quelle: offizielle Adresse/GPS-Angabe des Museums). Heimatbasis: Bezugspunkt aus `DATABASE.MD` (`home_base`, Ortsmitte Rheinfelden, keine Wohnadresse).
 
 **`scrollWheelZoom: false`** — verhindert, dass die Karte beim Seiten-Scrollen den Zoom übernimmt.
 
@@ -245,4 +245,4 @@ Das Prüfskript liest je Karte das Datum aus `📅` (Format wie `fmtDateLong()`)
 - Google Fonts können offline fehlen (Design-Approximation)
 - Kompassrosen: im Header als Inline-`<svg>`, im Seitenhintergrund (`.page-wrapper`) als SVG-data-URI im CSS
 - **Leaflet.js + OSM-Kacheln**: Karte benötigt Internetzugang — offline nicht verfügbar
-- **CHF → EUR:** Einheitlich `Betrag × 1,10` (1 CHF = 1,10 EUR) überall im Projekt
+- **Preis- und Ersparnis-Regeln, CHF-Kurs:** `DATABASE.MD` (Abschnitt „Konventionen“)

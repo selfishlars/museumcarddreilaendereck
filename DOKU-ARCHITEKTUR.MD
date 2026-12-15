@@ -8,81 +8,56 @@ beschreibung: Menschenlesbare Gesamtübersicht der Dokumentationsarchitektur, Zu
 
 ## ZWECK UND BESCHREIBUNG DIESER DATEI
 
-Übersicht der gesamten Dokumentationsarchitektur. Zeigt welche Datei wofür zuständig ist und wie sie zusammenhängen.
+Datei-Inventar mit Update-Pflichten und Update-Matrix. Einstieg und Kernregeln: `MEMORY.MD`; allgemeine Regeln: `~/Projects/werkzeugkiste/REGELWERK.MD`.
 
 ---
 
-## ARCHITEKTURPRINZIP
+## KANONISCHE QUELLEN
 
-- **GitHub Issues:** Aktives Issue-Tracking via GitHub Issues. `MEMORY.MD` ist die kanonische Routing-Zentrale.
-- **Routing:** Jedes Thema hat genau eine zuständige Datei. Querverweise statt Duplizierung.
-- **Sicherheit:** Secrets niemals in git-versionierten Dateien.
+Je Thema genau eine Datei; alle anderen verweisen.
 
----
-
-## DATEI-INVENTAR
-
-### Root-Ebene (Pflicht)
-
-| Datei | Typ | Zweck | In git |
-|-------|-----|-------|--------|
-| `MEMORY.MD` | Routing-Hub | Orchestrierung, Routing, Kernregeln, Projektdaten | ✅ |
-| `DOKU-ARCHITEKTUR.MD` | Doku | Diese Datei — Doku-Überblick | ✅ |
-| `AGENTS.md` | Doku | Coding-Conventions, Agent-Regeln | ✅ |
-| `CLAUDE.md` | Pointer | Verweist auf MEMORY.MD etc. | ✅ |
-| `GEMINI.md` | Pointer | Verweist auf MEMORY.MD etc. | ✅ |
-| `DATABASE.MD` | Daten | Pässe, Besuche, Bilanz, Konventionen (Museumsdaten: `MUSEUMS` in `index.html`) | ✅ |
-| `PERSOENLICHE-NOTIZEN.MD` | Tagebuch | Persönliche Erlebnisse/Highlights je Besuch | ✅ |
-
-### Root-Ebene (App)
-
-| Datei | Typ | Zweck | In git |
-|-------|-----|-------|--------|
-| `index.html` | App | Gesamte Anwendung (CSS + JS inline) | ✅ |
-| `CNAME` | Config | Custom Domain für GitHub Pages | ✅ |
-| `tools/check-consistency.mjs` | Skript | Konsistenzprüfung `MUSEUMS`/`VISITS` (Schema, Verweise) und index.html ↔ Doku (Node, ohne Abhängigkeiten) | ✅ |
-| `.doku-check` | Config | Ausnahmen für `doku-check` (Eigennamen, Datentabellen) | ✅ |
-
-### docs/adm/ (Administration)
-
-| Datei | Typ | Zweck | In git |
-|-------|-----|-------|--------|
-| `ARCHITEKTUR.MD` | Doku | Technische Architektur der App | ✅ |
-| `INFRASTRUKTUR.MD` | Doku | Deployment, Hosting, MCP-Setup | ✅ |
-| `MCP-INFOS.MD` | Doku | MCP-Katalog und Betriebsstatus | ✅ |
-
-### docs/usr/ (Nutzer)
-
-| Datei | Typ | Zweck | In git |
-|-------|-----|-------|--------|
-| `APP-NAVIGATION.MD` | Doku | Seitenaufbau, Nutzer-Journey | ✅ |
-| `ADMIN-BEREICH.MD` | Doku | Pflege-Anleitung, Admin-Aktionen | ✅ |
+| Thema | Kanonische Quelle |
+|-------|-------------------|
+| Museums- und Besuchsdaten, alle Kennzahlen | `MUSEUMS`, `VISITS` in `index.html` |
+| Bilanz, Besuchstabelle, Preis-/Ersparnis-/Distanz-Regeln, CHF-Kurs | `DATABASE.MD` |
+| Erlebnisse je Besuch | `PERSOENLICHE-NOTIZEN.MD` (plus Besuchskarte in `index.html`) |
+| Checkliste neuer Besuch, neues Museum | `docs/usr/ADMIN-BEREICH.MD` |
+| Thermometer-Logik, Datenmodell, technische Randbedingungen | `docs/adm/ARCHITEKTUR.MD` |
+| Commit-Checkliste | Regelwerk Abschnitt 5, Projektzusatz in `AGENTS.md` |
 
 ---
 
-## ABHÄNGIGKEITS-/ROUTING-ÜBERSICHT
+## DATEI-INVENTAR MIT UPDATE-PFLICHTEN
 
-```
-MEMORY.MD (Zentrale)
-├── ~/Projects/werkzeugkiste/REGELWERK.MD → Regeln, Issues, Commit-Checkliste
-├── AGENTS.md           → Wie Code schreiben
-├── DATABASE.MD         → Besuche, Bilanz, Konventionen
-├── PERSOENLICHE-NOTIZEN.MD → Erlebnisse je Besuch
-├── tools/check-consistency.mjs → Prüft MUSEUMS/VISITS ↔ Doku (vor Commit)
-├── docs/adm/
-│   ├── ARCHITEKTUR.MD  → Was ist wie gebaut
-│   ├── INFRASTRUKTUR.MD→ Wie deployen / MCP-Setup
-│   └── MCP-INFOS.MD    → MCP-Katalog
-└── docs/usr/
-    ├── APP-NAVIGATION.MD → Wie die Seite aufgebaut ist
-    └── ADMIN-BEREICH.MD  → Wie Daten pflegen
-```
+Alle Dateien sind in git (außer `.claude/`, gitignored).
+
+| Datei | Zweck | Update bei |
+|-------|-------|-----------|
+| `MEMORY.MD` | Einstieg, Routing, Kernregeln, Pass-Daten | Neue Doku-Datei, Regel- oder Tracking-Änderung |
+| `AGENTS.md` | Coding-Konventionen, Projektzusatz Commit-Checkliste | Tech-Stack- oder Konventions-Änderung |
+| `CLAUDE.md`, `GEMINI.md` | Verweise auf `MEMORY.MD` und Regelwerk | — |
+| `DOKU-ARCHITEKTUR.MD` | Diese Datei | Neue Datei, geänderte Zuständigkeit |
+| `DATABASE.MD` | Pässe, Besuche, Bilanz, Konventionen | Neuer Besuch, geänderte Rechenregel |
+| `PERSOENLICHE-NOTIZEN.MD` | Erlebnisse je Besuch | Neuer Besuch |
+| `index.html` | Gesamte App (CSS + JS inline) | Jede inhaltliche Änderung |
+| `CNAME` | Custom Domain für GitHub Pages | Domain-Wechsel |
+| `tools/check-consistency.mjs` | Prüft `MUSEUMS`/`VISITS` (Schema, Verweise) und `index.html` ↔ Doku | Neues Datenfeld, neue Kennzahl oder Doku-Tabelle |
+| `.doku-check` | Ausnahmen für `doku-check` (Eigennamen, Datentabellen) | Neue Ausnahme |
+| `docs/adm/ARCHITEKTUR.MD` | Technische Architektur | Neue Sektion, JS-Änderung |
+| `docs/adm/INFRASTRUKTUR.MD` | Hosting, Deployment, externe Dienste | Deploy- oder CDN-Änderung |
+| `docs/adm/MCP-INFOS.MD` | Genutzte MCP-Server | MCP neu, entfernt, geändert |
+| `docs/usr/APP-NAVIGATION.MD` | Seitenaufbau aus Nutzersicht | UI-Änderung |
+| `docs/usr/ADMIN-BEREICH.MD` | Pflege-Abläufe | Neuer oder geänderter Pflegeschritt |
 
 ---
 
-## SICHERHEITS- UND PFLEGEGRUNDSÄTZE
+## UPDATE-MATRIX
 
-- Zugangsdaten nur in 1Password, nie im Repo
-- Keine echten Namen in versionierten Dateien
-- Bei jeder größeren Änderung: `~/Projects/werkzeugkiste/REGELWERK.MD` lesen
-- Querverweise statt Inhaltsduplizierung
+| Wenn X geändert wird… | …dann diese Dateien aktualisieren |
+|-----------------------|----------------------------------|
+| Neuer Besuch | `index.html` (`MUSEUMS`, `VISITS`, Besuchskarte), `DATABASE.MD` (`visits`, `savings_summary`, Datenstand), `PERSOENLICHE-NOTIZEN.MD` |
+| Neues Museum / Preis | `index.html` (`MUSEUMS`) |
+| Rechenregel / Thermometer | `index.html`, `docs/adm/ARCHITEKTUR.MD`, ggf. `DATABASE.MD` und Prüfskript |
+| MCP-Server | `docs/adm/MCP-INFOS.MD` |
+| Neue Doku-Datei | `DOKU-ARCHITEKTUR.MD`, `MEMORY.MD` (Routing) |
+| Issue-Tracking-Verfahren | `MEMORY.MD` |

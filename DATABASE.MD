@@ -24,26 +24,25 @@ Strukturierte Datenbasis für alle relevanten Informationen des Museums-PASS Pro
 
 ## TABELLE: travelers
 
-| id | alias  | type     | birth_year_approx | notes               |
-|----|--------|----------|--------------------|---------------------|
-| 1  | Anon 1 | adult    | —                  | Pass-Inhaber        |
-| 2  | Anon 2 | adult    | —                  | Pass-Inhaber        |
-| 3  | Kind 1 | child    | ~2015              | älteres Kind        |
-| 4  | Kind 2 | child    | ~2017              | jüngeres Kind (7 J.)|
+| id | alias  | type  | notes         |
+|----|--------|-------|---------------|
+| 1  | Anon 1 | adult | Pass-Inhaber  |
+| 2  | Anon 2 | adult | Pass-Inhaber  |
+| 3  | Kind 1 | child | älteres Kind  |
+| 4  | Kind 2 | child | jüngeres Kind |
 
 ---
 
 ## TABELLE: home_base
 
-| field          | value                                           |
-|----------------|-------------------------------------------------|
-| name           | Heimatbasis (Dummy)                             |
-| street         | —                                               |
-| city           | —                                               |
-| postal_code    | —                                               |
-| country        | Deutschland                                     |
-| lat            | — (aus Datenschutzgründen nicht gespeichert)   |
-| lon            | — (aus Datenschutzgründen nicht gespeichert)   |
+Rechnerischer Bezugspunkt für Distanzen und Heimat-Pin der Karte; bewusst Ortsmitte, keine Wohnadresse.
+
+| field   | value                       |
+|---------|-----------------------------|
+| name    | Ortsmitte Rheinfelden (Baden) |
+| country | Deutschland                 |
+| lat     | 47.5606                     |
+| lng     | 7.7871                      |
 
 ---
 
@@ -65,10 +64,7 @@ Strukturierte Datenbasis für alle relevanten Informationen des Museums-PASS Pro
 | 12 | FR-003    | 2026-12-13 | Anon1, Anon2, K1, K2  | 48.00         | EUR      | 48.00       | Pass Famille (einzeln 2×16 + 2×12 = 56 €); Dampflokomotiven, Modelleisenbahn, Erste-Klasse-Speisewagen |
 
 **Gesamtersparnis:** ~477 € (28 + 62 + 18 + 26 + 39 + 31 + 55 + 66 + 50 + 40 + 14 + 48)
-**Thermometer:** 477 / 600 × 100 = 79,50% (Skala 0–600 €, wächst bei Überschreitung in 100-€-Schritten)
-**Break-Even-Fortschritt:** 477 / 258 × 100 = 184,88% — **BREAK-EVEN ERREICHT am 19.07.2026**
-
-**Währungskurs:** 1 CHF = 1,10 EUR (einheitlich im gesamten Projekt)
+**Break-Even erreicht:** 19.07.2026 (Besuch 7)
 
 **Wiederholungsbesuche:** eigene Zeile in `visits` mit derselben `museum_id`.
 
@@ -111,34 +107,32 @@ Die Museumsdaten (ID, Name, Ort, Distanz, Website, Preis mit Basis/Quelle/Stand,
 |------|-----|--------|------------------------------|
 | CHF  | EUR | × 1.10 | 1 CHF = 1,10 EUR (Projektkonvention) |
 
-*Hinweis: Für alle Berechnungen wird einheitlich CHF × 1,10 verwendet (siehe MEMORY.MD).*
+*Für alle Berechnungen gilt einheitlich CHF × 1,10.*
 
 ---
 
 ## Konventionen & Berechnungsregeln
 
 ### Preis-Ermittlung
-- **Familienticket bevorzugen**, wenn 2 Erw. + 2 Kinder abgedeckt
+- **Günstigste reguläre Variante** zählt (Familienticket, wenn es alle abdeckt)
 - Kinder unter 18 oft frei (Schweiz, Frankreich)
 - Kinder unter 12 oft frei (Deutschland)
 - ca.-Werte: `approx: true` im Preis (Anzeige `~XX €*`)
 - Herkunft je Preis: `basis`, `source`, `asOf` im Datensatz in `MUSEUMS`
 
 ### Distanz-Berechnung
-- Von: Heimatbasis — ausschließlich als rechnerischer Referenzpunkt
 - Straßendistanz (nicht Luftlinie), schnellste Route per OSRM (`router.project-osrm.org`, Profil Auto)
-- Startpunkt: Ortsmitte Rheinfelden (Baden), 47.5606 N / 7.7871 E
+- Startpunkt: Bezugspunkt aus `home_base` (Ortsmitte, keine Wohnadresse)
 - Zielkoordinaten: vorhandene `lat`/`lng`, sonst Geocoding (Nominatim) nach Museumsname + Ort, ersatzweise nur Ort
 - Werte gerundet auf ganze km; Besuchskarten „~XX km von Rheinfelden“ übernehmen denselben Wert
-- Stand der Berechnung: 2026-12-14 (alle 159 Museen, #32); neue Museen nach derselben Methode
+- Neue Museen nach derselben Methode
 
 ### Ersparnis-Berechnung
-- Ersparnis = Regulärer Eintritt ohne Pass
 - Netto-Ersparnis = `max(0, Gesamtersparnis − Passkosten)`; vor dem Break-Even immer 0 €
 - CHF → EUR: Betrag × 1,10
-- Kinder-Freieintritte werden als 0 gerechnet (keine Ersparnis gelistet wenn Kinder ohnehin frei sind — außer wenn der Pass die Elterntickets ersetzt)
+- Ersparnis = regulärer Preis für die tatsächlich anwesenden Familienmitglieder am Besuchstag; freie Kinder zählen 0 €; Begleitpersonen außerhalb der Familie zählen nicht
 
 ---
 
-*Zuletzt aktualisiert: 2026-12-14*
+*Zuletzt aktualisiert: 2026-12-15*
 *Datenstand Besuche: 12 (Stand 2026-12-13)*
