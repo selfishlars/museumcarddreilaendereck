@@ -14,7 +14,7 @@ Referenz für die `index.html`: Seitenaufbau (auch aus Nutzersicht), CSS-System,
 
 ## AKTUELLER STAND
 
-Single-File App, kein Build-System, kein Framework. Leaflet.js via CDN für interaktive Karte.
+Eine Seite (`index.html`) plus lokale Schriften und Leaflet in `vendor/`; kein Build-System, kein Framework. Extern geladen werden nur die OSM-Kartenkacheln.
 
 ---
 
@@ -24,11 +24,12 @@ Single-File App, kein Build-System, kein Framework. Leaflet.js via CDN für inte
 |------------|--------|
 | App-Datei | `index.html` (CSS + JS inline, Leaflet extern) |
 | Hosting | GitHub Pages (CNAME: museum.hertenbw.de) |
-| Schriftarten | Google Fonts (Playfair Display, Crimson Text, Special Elite) per `@import` im `<style>`-Block |
-| Karte | Leaflet.js 1.9.4 via unpkg CDN + OpenStreetMap-Kacheln (kein API-Key) |
+| Schriftarten | Playfair Display, Crimson Text, Special Elite lokal (`vendor/fonts/fonts.css`, woff2, latin + latin-ext) |
+| Karte | Leaflet.js 1.9.4 lokal (`vendor/leaflet/`) + OpenStreetMap-Kacheln (kein API-Key) |
 | Framework | keines |
 | Build | keines |
-| Externe Dependencies | Leaflet CSS + JS (unpkg.com), Google Fonts |
+| Externe Abhängigkeit | nur OSM-Kacheln (`tile.openstreetmap.org`) |
+| Suchmaschinen | `<meta name="robots" content="noindex, nofollow">` |
 | Prüfskript | `tools/check-consistency.mjs` (Node, ohne Abhängigkeiten) |
 
 ---
@@ -160,7 +161,8 @@ Bei Gleichstand entscheidet die Reihenfolge im Array.
 | `buildTop20()` | Nicht besuchte, nicht uninteressante Museen mit Distanz aus `MUSEUMS` sortieren und begrenzen |
 | `renderTop20()` | Top-20-Liste in `#top20-list` schreiben |
 | `updateThermometer()` | Skala (`#thermo-scale`), Teilstriche (`#thermo-ticks`), Break-Even-Marker, Skalenende-Anzeige, Füllhöhe und Farbverlauf setzen |
-| `updateCountdown()` | Verbleibende Tage bis Pass-Ablauf (`#days-remaining`) |
+| `renderPassDates()` | Pass-Daten aus `PASS_START`, `PASS_END`, `PASS_COST` in alle `[data-pass]`-Platzhalter schreiben (`start`, `end`, `start-long`, `end-long`, `year`, `price` je Pass) |
+| `updateCountdown()` | Verbleibende Tage einschließlich heute und letztem Gültigkeitstag (`#days-remaining`) |
 | Leaflet-IIFE | Karte initialisieren, Pins aus `VISITS` setzen |
 
 **Datenquelle (nach jedem Besuch einen Eintrag am Ende von `VISITS` ergänzen):**
@@ -196,13 +198,13 @@ Alle Kennzahlen (Summe, Netto, Ø, Prozent, Zähler, Break-Even-Datum) werden zu
 **Implementierung:**
 ```html
 <!-- Im <head> -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 
 <!-- Im <body> (map-section) -->
 <div id="expedition-map" style="height:420px;border-radius:4px;border:2px solid var(--leather);overflow:hidden;"></div>
 
 <!-- Nach inline <script>, vor </body> -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="vendor/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 (function () {
   if (typeof L === 'undefined') { /* Fallback-Hinweis in #expedition-map */ return; }
@@ -253,8 +255,8 @@ Das Prüfskript liest je Karte das Datum aus `📅` (Format wie `fmtDateLong()`)
 
 ## TECHNISCHE CONSTRAINTS
 
-- Keine ES Modules — alles inline (außer Leaflet)
-- Google Fonts können offline fehlen (Design-Approximation)
+- Keine ES Modules — alles inline (außer Leaflet und Schriften aus `vendor/`)
+- `vendor/` nur mit geprüften Original-Dateien (Leaflet: SRI-Hash muss passen); Update = Dateien ersetzen, Hash in `index.html` anpassen
 - Kompassrosen: im Header als Inline-`<svg>`, im Seitenhintergrund (`.page-wrapper`) als SVG-data-URI im CSS
-- **Leaflet.js + OSM-Kacheln**: Karte benötigt Internetzugang — offline nicht verfügbar
+- **OSM-Kacheln** brauchen Internetzugang; ohne sie bleibt die Karte grau, Pins bleiben sichtbar
 - **Preis- und Ersparnis-Regeln, CHF-Kurs:** `DATABASE.MD` (Abschnitt „Konventionen“)

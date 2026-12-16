@@ -44,7 +44,7 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 1. **Sprache:** Deutsch für Ausgaben und Doku; Code-Bezeichner englisch.
 2. **Datenschutz:** Öffentliches Repo. Keine echten Namen, nur Anon 1, Anon 2, Kind 1, Kind 2; keine Wohnadresse, keine Geburtsdaten.
 3. **Secrets:** Keine Zugangsdaten im Repo; Quelle 1Password (`~/Projects/werkzeugkiste/docs/1PASSWORD-ZUGRIFF.MD`).
-4. **Single File:** Die gesamte App ist `index.html` — kein Build, kein Framework.
+4. **Eine Seite:** Die App ist `index.html` (CSS + JS inline) plus lokal ausgelieferte Schriften und Leaflet in `vendor/` — kein Build, kein Framework, keine Inhalte von Google oder anderen CDNs (DSGVO).
 5. **Datenquelle:** Einzige Quelle sind die Arrays `MUSEUMS` und `VISITS` in `index.html`; alle Kennzahlen, Listen, Thermometer und Pins berechnet die Seite. Nie von Hand pflegen.
 6. **Prüfung:** Nach jeder Änderung `node tools/check-consistency.mjs` (muss grün sein).
 

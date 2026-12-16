@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Museums-PASS Expedition — Dreiländereck</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Special+Elite&display=swap');
-
     :root {
       --parchment: #f4e8c1;
       --parchment-dark: #e8d5a3;
@@ -969,7 +969,7 @@
       padding-top: 10px;
     }
 
-    .pass-details span {
+    .pass-details > span {
       display: block;
       margin-bottom: 4px;
     }
@@ -1297,7 +1297,7 @@
     <div class="header-meta">
       <div class="header-meta-item">
         <span class="label">Expeditionsbeginn</span>
-        <span class="value">07. März 2026</span>
+        <span class="value" data-pass="start-long">—</span>
       </div>
       <div class="header-meta-item">
         <span class="label">Letzte Expedition</span>
@@ -1305,7 +1305,7 @@
       </div>
       <div class="header-meta-item">
         <span class="label">Gültig bis</span>
-        <span class="value">07. März 2027</span>
+        <span class="value" data-pass="end-long">—</span>
       </div>
       <div class="header-meta-item">
         <span class="label">Expediteure</span>
@@ -1341,31 +1341,31 @@
     <h2 class="section-title"><span class="icon">🪪</span> Expeditions-Pässe</h2>
     <div class="pass-holders">
       <div class="pass-card">
-        <div class="pass-logo">Museums-PASS-Musées · 2026</div>
+        <div class="pass-logo">Museums-PASS-Musées · <span data-pass="year">—</span></div>
         <div class="pass-chip"></div>
         <div class="pass-holder-name">Anon 1</div>
         <div class="pass-details">
-          <span>📅 Gekauft: 07.03.2026</span>
-          <span>💶 Preis: 129,00 €</span>
+          <span>📅 Gekauft: <span data-pass="start">—</span></span>
+          <span>💶 Preis: <span data-pass="price">—</span></span>
           <span>👨‍👧‍👦 + bis zu 5 Kinder unter 18</span>
-          <span>🗓️ Gültig bis: 07.03.2027</span>
+          <span>🗓️ Gültig bis: <span data-pass="end">—</span></span>
         </div>
       </div>
       <div class="pass-card">
-        <div class="pass-logo">Museums-PASS-Musées · 2026</div>
+        <div class="pass-logo">Museums-PASS-Musées · <span data-pass="year">—</span></div>
         <div class="pass-chip"></div>
         <div class="pass-holder-name">Anon 2</div>
         <div class="pass-details">
-          <span>📅 Gekauft: 07.03.2026</span>
-          <span>💶 Preis: 129,00 €</span>
+          <span>📅 Gekauft: <span data-pass="start">—</span></span>
+          <span>💶 Preis: <span data-pass="price">—</span></span>
           <span>👨‍👧‍👦 + bis zu 5 Kinder unter 18</span>
-          <span>🗓️ Gültig bis: 07.03.2027</span>
+          <span>🗓️ Gültig bis: <span data-pass="end">—</span></span>
         </div>
       </div>
     </div>
 
     <div class="note-box">
-      <strong>Wichtig:</strong> Jeder Pass ist personengebunden und nicht übertragbar. Beide Pässe wurden am 07.03.2026 gekauft und aktivieren sich beim ersten Museumsbesuch für genau 1 Jahr. Kinder müssen nicht verwandt sein — jeder von uns kann bis zu 5 Kinder unter 18 Jahren kostenlos mitnehmen.
+      <strong>Wichtig:</strong> Jeder Pass ist personengebunden und nicht übertragbar. Beide Pässe wurden am <span data-pass="start">—</span> gekauft und aktivieren sich beim ersten Museumsbesuch für genau 1 Jahr. Kinder müssen nicht verwandt sein — jeder von uns kann bis zu 5 Kinder unter 18 Jahren kostenlos mitnehmen.
     </div>
   </section>
 
@@ -1410,7 +1410,7 @@
         <span class="stat-icon">📅</span>
         <div class="stat-label">Verbleibende Tage</div>
         <div class="stat-value" id="days-remaining">—</div>
-        <div class="stat-sub">bis 07.03.2027</div>
+        <div class="stat-sub">bis <span data-pass="end">—</span></div>
       </div>
 
       <div class="stat-card highlight-gold">
@@ -2497,7 +2497,7 @@
   <footer class="page-footer">
     <span class="footer-ornament">⚜</span>
     Unsere Museums-PASS Expedition · Dreiländereck<br>
-    Schweiz · Deutschland · Frankreich · Gültig 07.03.2026 – 07.03.2027<br><br>
+    Schweiz · Deutschland · Frankreich · Gültig <span data-pass="start">—</span> – <span data-pass="end">—</span><br><br>
     <span style="font-size:15px; opacity:0.6;">
       Zuletzt aktualisiert: <span id="footer-updated">—</span> · museumspass.com/de
     </span>
@@ -2511,7 +2511,9 @@
   // verweisen per museumId). Daraus entstehen Stat-Karten, Thermometer, Header,
   // Museumsliste (Ländersektionen, Zähler, Sortierung, „Bereits besucht"), Top 20,
   // Karten-Pins und Footer. Prüfung: node tools/check-consistency.mjs
-  const PASS_COST = 258;
+  const PASS_COST = 258;        // 2 Pässe à 129 €
+  const PASS_START = '2026-03-07'; // Kauf und erster Besuch
+  const PASS_END = '2027-03-07';   // letzter Gültigkeitstag (einschließlich)
   const THERMO_MAX = 600; // realistisches Jahresziel; Skala wächst in 100-€-Schritten mit (thermoScaleMax)
   const THERMO_STEP = 100;
 
@@ -2971,14 +2973,32 @@
 
   // ═══════════════════════════════════════════════════════════════════════
   // Berechne verbleibende Tage bis zum Pass-Ablauf
+  // Pass-Daten in alle [data-pass]-Platzhalter schreiben
+  function renderPassDates() {
+    const values = {
+      'start': fmtDate(PASS_START),
+      'end': fmtDate(PASS_END),
+      'start-long': fmtDateLong(PASS_START),
+      'end-long': fmtDateLong(PASS_END),
+      'year': PASS_START.slice(0, 4),
+      'price': fmtNum(PASS_COST / 2).replace(/^(\d+)$/, '$1,00') + ' €'
+    };
+    document.querySelectorAll('[data-pass]').forEach(el => {
+      const v = values[el.dataset.pass];
+      if (v != null) el.textContent = v;
+    });
+  }
+  renderPassDates();
+
+  // Verbleibende Tage einschließlich des letzten Gültigkeitstags (lokale Zeit)
   function updateCountdown() {
-    const expiry = new Date('2027-03-07');
-    const now = new Date();
-    const diff = Math.ceil((expiry - now) / (1000 * 60 * 60 * 24));
+    const p = PASS_END.split('-').map(Number);
+    const endOfLastDay = new Date(p[0], p[1] - 1, p[2] + 1); // Mitternacht nach dem letzten Tag
+    const diff = Math.ceil((endOfLastDay - new Date()) / (1000 * 60 * 60 * 24));
     const el = document.getElementById('days-remaining');
     if (el) {
       if (diff > 0) {
-        el.textContent = diff + ' Tage';
+        el.textContent = diff + (diff === 1 ? ' Tag' : ' Tage');
       } else {
         el.textContent = 'Abgelaufen';
         el.style.color = 'var(--rust)';
@@ -2988,7 +3008,7 @@
   updateCountdown();
 </script>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="vendor/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 (function () {
   if (typeof L === 'undefined') {

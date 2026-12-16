@@ -101,6 +101,21 @@ check(
   'index.html: Kennzahlen-Elemente sind Platzhalter (werden aus VISITS gefüllt)',
   'index.html: Kennzahlen-Element mit festem Wert statt Platzhalter „—“ gefunden',
 );
+check(
+  !/fonts\.googleapis|fonts\.gstatic|unpkg\.com|cdn\.jsdelivr|cdnjs/.test(html),
+  'index.html: keine Schriften/Bibliotheken von Google oder CDNs (lokal aus vendor/)',
+  'index.html: externe Schrift- oder CDN-Quelle gefunden — lokal aus vendor/ ausliefern (DSGVO)',
+);
+check(
+  /src="vendor\/leaflet\/leaflet\.js"/.test(html) && /href="vendor\/fonts\/fonts\.css"/.test(html) && /name="robots" content="noindex/.test(html),
+  'index.html: Leaflet und Schriften lokal, noindex gesetzt',
+  'index.html: Leaflet/Schriften nicht lokal eingebunden oder noindex fehlt',
+);
+check(
+  !/\d{2}\.\d{2}\.20\d{2}/.test(html.slice(html.indexOf('<div class="pass-holders">'), html.indexOf('<div class="stats-grid">'))),
+  'index.html: Pass-Karten ohne feste Daten (aus PASS_START/PASS_END)',
+  'index.html: festes Datum in den Pass-Karten — Platzhalter data-pass nutzen',
+);
 check(/leaflet\.js"\s+integrity="sha256-/.test(html) && /leaflet\.css"\s+integrity="sha256-/.test(html), 'index.html: Leaflet mit SRI', 'index.html: Leaflet ohne SRI-Hash');
 check(
   !/<div class="museum-item[ "]/.test(html.slice(0, html.indexOf('<script>'))),

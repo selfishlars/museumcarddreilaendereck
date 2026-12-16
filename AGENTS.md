@@ -14,7 +14,7 @@ MEMORY.MD ist der Einstieg dieses Projekts: Kernregeln, Issue-Tracking, Doku-Rou
 
 ## Projekt-Übersicht
 
-- **Single File:** `index.html` — kein Build, kein Framework, keine Dependencies
+- **Eine Seite:** `index.html` plus `vendor/` (Schriften, Leaflet) — kein Build, kein Framework, kein npm
 - **Live:** https://museum.hertenbw.de (CNAME → GitHub Pages)
 - **GitHub Pages:** https://selfishlars.github.io/museumcarddreilaendereck/
 - **Deploy:** `git push` → GitHub Pages (~60 s Verzögerung)
@@ -47,9 +47,10 @@ node tools/check-consistency.mjs
 - **Kein Framework** — reines HTML/CSS/JS in einer Datei
 - **CSS inline** im `<style>` Block
 - **JavaScript inline** im ersten `<script>` Block: Datenquelle `MUSEUMS` + `VISITS` und alle Funktionen (Übersicht: `docs/adm/ARCHITEKTUR.MD`)
-- **Leaflet.js 1.9.4** via unpkg CDN — `<script src>` am Ende, danach eigener `<script>` mit IIFE für die Karten-Init
+- **Leaflet.js 1.9.4** lokal aus `vendor/leaflet/` (mit SRI) — `<script src>` am Ende, danach eigener `<script>` mit IIFE für die Karten-Init
 - **OpenStreetMap-Standardkacheln** (`tile.openstreetmap.org`, kein API-Key)
-- **Google Fonts** via `@import` in CSS
+- **Schriften** lokal aus `vendor/fonts/fonts.css`; nie von Google oder anderen CDNs laden (DSGVO)
+- **Pass-Daten** nur über `PASS_START`, `PASS_END`, `PASS_COST`; im HTML Platzhalter `<span data-pass="…">`, gefüllt von `renderPassDates()`
 
 ### CSS Konventionen
 
@@ -146,7 +147,7 @@ function escHtml(s) {
 
 - **Neuer Besuch, neues Museum, Preis ändern, „uninteressant“ markieren:** `docs/usr/ADMIN-BEREICH.MD`
 - **Preis- und Ersparnis-Regeln** (Familienticket, Kinder frei, CHF-Kurs, `approx: true`): `DATABASE.MD` (Abschnitt „Konventionen“)
-- **Technische Randbedingungen** (Offline-Verhalten, Kompassrosen, Thermometer, Karte): `docs/adm/ARCHITEKTUR.MD`
+- **Technische Randbedingungen** (externe Abhängigkeiten, Kompassrosen, Thermometer, Karte): `docs/adm/ARCHITEKTUR.MD`
 - **Datei-Inventar und Update-Matrix:** `DOKU-ARCHITEKTUR.MD`
 
 ---

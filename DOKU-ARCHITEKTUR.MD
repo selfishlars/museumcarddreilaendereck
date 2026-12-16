@@ -45,7 +45,8 @@ Alle Dateien sind in git (außer `.claude/`, gitignored).
 | `tools/check-consistency.mjs` | Prüft `MUSEUMS`/`VISITS` (Schema, Verweise) und `index.html` ↔ Doku | Neues Datenfeld, neue Kennzahl oder Doku-Tabelle |
 | `.doku-check` | Ausnahmen für `doku-check` (Eigennamen, Datentabellen) | Neue Ausnahme |
 | `docs/adm/ARCHITEKTUR.MD` | Seitenaufbau (auch Nutzersicht), Datenmodell, Logik | Neue Sektion, UI- oder JS-Änderung |
-| `docs/adm/INFRASTRUKTUR.MD` | Hosting, Deploy-Ablauf, CI, CDN, MCP-Server | Deploy-, CDN- oder MCP-Änderung |
+| `docs/adm/INFRASTRUKTUR.MD` | Hosting, Deploy-Ablauf, CI, externe Abhängigkeiten, MCP-Server | Deploy-, Abhängigkeits- oder MCP-Änderung |
+| `vendor/` | Lokale Schriften (`fonts/`) und Leaflet (`leaflet/`), unverändert vom Original | Versionswechsel |
 | `.github/workflows/check.yml` | CI: Prüfskript bei Push und PR | Prüfaufruf ändert sich |
 | `docs/usr/ADMIN-BEREICH.MD` | Pflege-Abläufe | Neuer oder geänderter Pflegeschritt |
 
