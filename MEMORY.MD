@@ -34,7 +34,7 @@ Persönliches Logbuch zur Verfolgung der Museums-PASS Musées Nutzung. Zwei anon
 |-------|-------|
 | Code-Konventionen, Projektzusatz Commit-Checkliste | `AGENTS.md` |
 | Neuer Besuch, neues Museum (Pflege) | `docs/usr/ADMIN-BEREICH.MD` |
-| Rechenregeln, Besuchstabelle | `DATABASE.MD` |
+| Rechenregeln, Pässe, Reisende | `DATABASE.MD` |
 | Alle weiteren Dateien, Zuständigkeiten, Update-Matrix | `DOKU-ARCHITEKTUR.MD` |
 
 ---

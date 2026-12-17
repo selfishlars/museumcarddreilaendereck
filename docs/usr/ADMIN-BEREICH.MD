@@ -14,7 +14,7 @@ Pflegeanleitung der Seite: wer darf was, wie werden Daten aktualisiert. Deployme
 
 ## AKTUELLER STAND
 
-Pflege erfolgt direkt in `index.html` (Arrays `MUSEUMS` und `VISITS`, Tagebuch-Karten) plus Doku-Abgleich per `tools/check-consistency.mjs`.
+Pflege erfolgt direkt in `index.html` (Arrays `MUSEUMS` und `VISITS`); Tagebuch-Karten und alle Kennzahlen erzeugt die Seite. Prüfung per `tools/check-consistency.mjs`.
 
 ---
 
@@ -32,12 +32,11 @@ Pflege erfolgt direkt in `index.html` (Arrays `MUSEUMS` und `VISITS`, Tagebuch-K
 Kanonische Checkliste. Alle Kennzahlen entstehen aus `MUSEUMS` und `VISITS` in `index.html`.
 
 0. **Arbeitsstand:** `git fetch` und mit `origin/main` vergleichen (ggf. `git pull --ff-only`)
-1. **Museum in `MUSEUMS`** (Abschnitt „DATENQUELLE“) suchen oder anlegen; Pflicht für Besuche: `lat`/`lng` (offizielle Adresse); Preis prüfen; optional `mapName` (kürzerer Name im Karten-Popup)
-2. **`VISITS`-Eintrag am Ende:** `date`, `museumId`, `savings` (ganzzahlig in €; Rechenregeln: `DATABASE.MD`, Abschnitt „Konventionen“). Daraus entstehen automatisch Stat-Karten, Thermometer, Header, Footer-Datum, „Bereits besucht“, Karten-Pin und Break-Even-Datum. **Wiederholungsbesuch:** gleiche `museumId` plus `repeat: true` (zählt in Ersparnis und Besuche, nicht in „Entdeckte Museen“, „Bereits besucht“ und Pins; das Popup des Erstbesuchs zeigt ihn mit)
-3. **Besuchskarte:** neues `<div class="visit-card swiss|france|germany">` als erstes Kind in `.visit-log`; Datum, Ersparnis-Badge und `📊 Besucher/Jahr` (Pflichtfeld, recherchieren)
-4. **Doku:** `DATABASE.MD` (Zeile in `visits` mit `museum_id`), `PERSOENLICHE-NOTIZEN.MD`
-5. **`node tools/check-consistency.mjs`** — muss grün sein
-6. **Commit und Push** nach `docs/adm/INFRASTRUKTUR.MD` (nur auf Anweisung), dann Issue mit `ergebnis:erledigt` schließen
+1. **Museum in `MUSEUMS`** (Abschnitt „DATENQUELLE“) suchen oder anlegen; Preis prüfen. Beim ersten Besuch zusätzlich Pflicht: `lat`/`lng` (offizielle Adresse), `emoji`, `address`, `region`, `about` und `visitors` (Besucherzahl recherchieren, mit `year` und `source`); optional `mapName`, `stamp`
+2. **`VISITS`-Eintrag am Ende:** `date`, `museumId`, `savings` (ganzzahlig in €), `amount` + `currency`, `travelers`, `regular`, `highlights`, optional `ticket`, `calc` (Felder: `docs/adm/ARCHITEKTUR.MD`; Rechenregeln: `DATABASE.MD`, Abschnitt „Konventionen“). Daraus entstehen automatisch Tagebuch-Karte, Stat-Karten, Thermometer, Header, Footer-Datum, „Bereits besucht“, Karten-Pin und Break-Even-Datum. **Wiederholungsbesuch:** gleiche `museumId` plus `repeat: true` (zählt in Ersparnis und Besuche, nicht in „Entdeckte Museen“, „Bereits besucht“ und Pins; das Popup des Erstbesuchs zeigt ihn mit)
+3. **Optional:** freie Erinnerungen in `PERSOENLICHE-NOTIZEN.MD` (Tagebuch, kein Abgleich)
+4. **`node tools/check-consistency.mjs`** — muss grün sein
+5. **Commit und Push** nach `docs/adm/INFRASTRUKTUR.MD` (nur auf Anweisung), dann Issue mit `ergebnis:erledigt` schließen
 
 ---
 

@@ -102,12 +102,7 @@ node tools/check-consistency.mjs
 | `visited` | `✓ Besucht` (grün) | Besucht — nur unter „Bereits besucht“ |
 | `uninteressant` | `— Uninteressant` (grau) | `status: 'uninteressant'` |
 
-**Besuchs-Karten:**
-```html
-<div class="visit-card swiss|france|germany">
-  <!-- visit content -->
-</div>
-```
+**Tagebuch-Karten:** Keine handgeschriebenen `visit-card`-Karten. `visitLogHtml()` erzeugt sie aus `VISITS` und `MUSEUMS` (Felder: `docs/adm/ARCHITEKTUR.MD`, „DATENMODELL BESUCHE“). Freitexte laufen durch `escHtml()`; Hervorhebung nur per `**…**`.
 
 **Länder-Abschnitte:** erzeugt aus `COUNTRIES` (Code, Flagge, Name, Preis-Hinweis) — Reihenfolge Schweiz, Deutschland, Frankreich.
 

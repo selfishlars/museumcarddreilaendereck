@@ -32,7 +32,7 @@ Statische Seite auf GitHub Pages mit eigener Domain (`CNAME`); Deploy per `git p
 **Deploy-Fluss:**
 ```bash
 node tools/check-consistency.mjs
-git add index.html DATABASE.MD PERSOENLICHE-NOTIZEN.MD   # je nach Änderung
+git add index.html PERSOENLICHE-NOTIZEN.MD   # je nach Änderung
 git commit -m "feat: Besuch N — Museum XY (MUSEUM-ISSUE-00NN, #NN)"
 git pull --rebase && git push
 # → GitHub Pages deployt automatisch (~60 s)

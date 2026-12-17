@@ -44,7 +44,7 @@ Alles liegt in `.page-wrapper` (Hintergrund: Kompassrosen-Muster als SVG-data-UR
    - `.stats-grid` — 6 `.stat-card` (Bisher gespart, Break-Even, Netto-Ersparnis, Museen besucht = verschiedene Museen mit Besuchszahl in der Unterzeile, Verbleibende Tage, Ø Ersparnis/Besuch)
    - `.map-section` mit `#expedition-map` — Leaflet-Karte
    - `.thermo-section` — Break-Even-Thermometer (0–600 €, wächst mit) mit Skala, Röhre, Bulb und Info-Panel
-4. Sektion „Expeditions-Tagebuch“ — `.visit-log` mit `.visit-card.swiss|.france|.germany` (neueste zuerst); letzte Karte ist der Expeditionsstart (Kommentar `<!-- EINTRAG START: Museumspässe erworben -->`, kein Besuch)
+4. Sektion „Expeditions-Tagebuch“ — `#visit-log` (leer im HTML, `visitLogHtml()` füllt: eine Karte je Besuch, neueste zuerst; zuletzt die Startkarte)
 5. `.info-grid` — 4 `.info-card` (Was ist inbegriffen, Nicht inbegriffen, Wichtige Regeln, Preise)
 6. Sektion „Alle Museums-PASS Museen“ — `#museum-grid` (leer im HTML, `renderMuseumGrid()` füllt: Besucht, Schweiz, Deutschland, Frankreich)
 7. `#top20-section` — Top 20 nächste Ziele (`#top20-list`, JS-generiert aus `MUSEUMS`)
@@ -109,8 +109,11 @@ Kommentar-Separatoren im CSS:
 | `status` | — | nur `'uninteressant'`; „besucht“ ergibt sich aus `VISITS` |
 | `lat`, `lng` | für besuchte | WGS84 für den Karten-Pin |
 | `mapName` | — | kürzerer Name im Karten-Popup |
+| `emoji`, `address`, `region`, `about` | für besuchte | Tagebuch-Karte: Symbole vor dem Namen, Adresse, Region, Beschreibung |
+| `visitors` | für besuchte | `{ count, year, approx, note, source }`; `count` Zahl oder `[von, bis]`; ohne `year` Anzeige „/Jahr“ |
+| `stamp` | — | Ort im Stempel, wenn abweichend von `city` |
 
-**`COUNTRIES`** — Code, Flagge, Name und Preis-Hinweis je Land in Anzeigereihenfolge.
+**`COUNTRIES`** — Code, Flagge, Name, CSS-Klasse (`cls`) und Preis-Hinweis je Land in Anzeigereihenfolge.
 
 **Erzeugtes Markup** (`museumItemHtml()`):
 
@@ -151,17 +154,19 @@ Bei Gleichstand entscheidet die Reihenfolge im Array.
 
 | Funktion/Block | Zweck |
 |----------------|-------|
-| `MUSEUMS`, `VISITS`, `COUNTRIES` (+ `PASS_COST`, `THERMO_MAX`, `THERMO_STEP`, `thermoScaleMax()`) | **Einzige Wahrheitsquelle** (Abschnitt DATENQUELLE); `VISITS` chronologisch aufsteigend, neuer Besuch = Eintrag am Ende |
+| `MUSEUMS`, `VISITS`, `COUNTRIES` (+ `PASS_COUNT`, `PASS_COST`, `PASS_START`, `PASS_END`, `THERMO_MAX`, `THERMO_STEP`, `thermoScaleMax()`) | **Einzige Wahrheitsquelle** (Abschnitt DATENQUELLE); `VISITS` chronologisch aufsteigend, neuer Besuch = Eintrag am Ende |
 | `escHtml()`, `fmtDate()`, `fmtDateLong()`, `fmtPct()`, `fmtNum()` | Hilfsfunktionen: HTML-Escape, Datum `TT.MM.JJJJ`, Datum lang („15. November 2026“), Prozent mit Komma, Betrag (ganzzahlig oder 2 Nachkommastellen) |
 | `museumById()`, `countryOf()`, `visitedIds()`, `museumEur()`, `priceLabel()` | Datenzugriff: Museum zur ID, Land eines Museums, IDs besuchter Museen, Preis in €, Preisanzeige |
 | `countryMuseums()` | Nicht besuchte Museen eines Landes in Anzeigereihenfolge |
 | `computeStats()` | Summe, Anzahl Besuche, Anzahl verschiedener Museen (`museums`), Netto, Rest bis Break-Even, Ø, Break-Even-Prozent und -Besuch, letzter Besuch |
+| `fmtThousands()`, `richText()`, `visitorsLabel()`, `savingsLabel()` | Tagebuch-Hilfen: Tausenderpunkt, escapter Text mit `**fett**`, Besucherzahl, Ersparnis-Betrag |
+| `cardHtml()`, `visitCardHtml()`, `startCardHtml()`, `visitLogHtml()` | Tagebuch-Karten aus `VISITS`/`MUSEUMS` erzeugen (rein, ohne DOM; vom Prüfskript mitgetestet) |
 | `renderStats()` | Header, Stat-Karten, Thermometer-Beschriftung, Info-Panel, Legende und Footer aus `computeStats()` füllen |
 | `museumItemHtml()`, `renderMuseumGrid()` | `#museum-grid` füllen: „Bereits besucht“ (Erstbesuche, neueste zuerst) + Ländersektionen |
 | `buildTop20()` | Nicht besuchte, nicht uninteressante Museen mit Distanz aus `MUSEUMS` sortieren und begrenzen |
 | `renderTop20()` | Top-20-Liste in `#top20-list` schreiben |
 | `updateThermometer()` | Skala (`#thermo-scale`), Teilstriche (`#thermo-ticks`), Break-Even-Marker, Skalenende-Anzeige, Füllhöhe und Farbverlauf setzen |
-| `renderPassDates()` | Pass-Daten aus `PASS_START`, `PASS_END`, `PASS_COST` in alle `[data-pass]`-Platzhalter schreiben (`start`, `end`, `start-long`, `end-long`, `year`, `price` je Pass) |
+| `renderPassDates()` | Pass-Daten aus `PASS_START`, `PASS_END`, `PASS_COST` in alle `[data-pass]`-Platzhalter schreiben (`start`, `end`, `start-long`, `end-long`, `year`, `price` je Pass = `PASS_COST / PASS_COUNT`) |
 | `updateCountdown()` | Verbleibende Tage einschließlich heute und letztem Gültigkeitstag (`#days-remaining`) |
 | Leaflet-IIFE | Karte initialisieren, Pins aus `VISITS` setzen |
 
@@ -230,26 +235,35 @@ Alle Kennzahlen (Summe, Netto, Ø, Prozent, Zähler, Break-Even-Datum) werden zu
 
 ---
 
-## BESUCHS-KARTEN-DATENMODELL
+## DATENMODELL BESUCHE (`VISITS`)
 
-```html
-<!-- EINTRAG: Museumsname -->
-<div class="visit-card swiss|france|germany">
-  <div class="visit-card-header">
-    <div><div class="visit-museum-name">…</div><div>Adresse — Land</div></div>
-    <div class="visit-badge france-badge">🇫🇷 &nbsp;14 € gespart</div>
-  </div>
-  <div class="visit-details">
-    <!-- .visit-detail: 📅 Datum (lang), 👥 Besucher, 🗺️ Region, 📍 Distanz, 📊 Besucher/Jahr -->
-  </div>
-  <div class="visit-info"><!-- .vi-row mit .vi-label / .vi-desc, Web-Link --></div>
-  <div class="personal-highlights"><div class="ph-title">✦ Persönliche Highlights</div><ul>…</ul></div>
-  <div class="visit-savings-row"><!-- Regulärer Eintritt, Ersparnis --></div>
-  <div class="visit-stamp"><div class="visit-stamp-text">…</div></div>
-</div>
-```
+| Feld | Pflicht | Bedeutung |
+|------|---------|-----------|
+| `date` | ✅ | ISO-Datum; Array chronologisch aufsteigend |
+| `museumId` | ✅ | ID aus `MUSEUMS` |
+| `savings` | ✅ | Ersparnis in ganzen € (Grundlage aller Kennzahlen) |
+| `amount`, `currency` | ✅ | Ersparnis in Landeswährung (`EUR`/`CHF`); EUR: `amount = savings`, CHF: `savings = round(amount × 1,10)` |
+| `travelers` | ✅ | Anwesende (nur Aliasse), ggf. Begleitung |
+| `regular` | ✅ | Regulärer Eintritt (Text nach „Regulärer Eintritt:“) |
+| `highlights` | ✅ | Liste persönlicher Highlights; `**…**` wird fett |
+| `ticket` | — | Ticketart, erscheint als „Ersparnis mit Pass (…)“ |
+| `calc` | — | Rechenweg vor dem Betrag, z. B. `2 × CHF 25` |
+| `repeat` | — | `true` = Wiederholungsbesuch |
 
-Das Prüfskript liest je Karte das Datum aus `📅` (Format wie `fmtDateLong()`) und die Ersparnis aus `.visit-badge` („XX € gespart“) und vergleicht beides mit `VISITS`.
+## TAGEBUCH-KARTEN (erzeugt)
+
+`visitLogHtml()` füllt `#visit-log`: eine Karte je Besuch (neueste oben, bei gleichem Datum der spätere Eintrag oben), danach die Startkarte. Handgeschriebene Karten im HTML lässt das Prüfskript fehlschlagen.
+
+| Kartenteil | Quelle |
+|------------|--------|
+| Farbe, Badge-Farbe, Flagge | Land (`COUNTRIES.cls`) |
+| Titel, Adresse, Region, Distanz, Besucherzahl, Beschreibung, Web-Link | `MUSEUMS` (`emoji`, `name`, `address`, `region`, `dist`, `visitors`, `about`, `url`/`web`) |
+| Datum, Reisende, Badge-Betrag, Eintritt/Ersparnis, Highlights | `VISITS` |
+| Stempel | `BESUCHT`/`ERNEUT` (nach `repeat`) + `stamp` oder `city` + Flagge |
+| Zusätze | automatisch: „Expeditionsstart“ (Besuch am `PASS_START`), „N. Museum am selben Tag“, „Wiederholungsbesuch“ mit Verweis auf den Erstbesuch, 🏆-Zeile beim Break-Even-Besuch (`computeStats().beVisit`) |
+| Startkarte | `PASS_START`, `PASS_COUNT`, `PASS_COST` und Museum des ersten Besuchs |
+
+Markup je Karte: `.visit-card.<land>` › `.visit-card-header` (`.visit-museum-name`, `.visit-subtitle`, `.visit-badge`) › `.visit-details` › `.visit-info` › `.personal-highlights` › `.visit-savings-row` › `.visit-stamp`.
 
 ---
 

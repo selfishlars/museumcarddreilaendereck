@@ -17,14 +17,14 @@ const check = (ok, okMsg, errMsg) => (ok ? passes.push(okMsg) : errors.push(errM
 
 // ── Datenquelle aus index.html laden (gleiche Logik wie die Seite) ──────────
 const html = read('index.html');
-const start = html.indexOf('const PASS_COST');
+const start = html.indexOf('const PASS_COUNT');
 const end = html.indexOf('function renderStats');
 if (start < 0 || end < 0) {
-  console.error('FEHLER: Datenquelle (const PASS_COST … function renderStats) in index.html nicht gefunden.');
+  console.error('FEHLER: Datenquelle (const PASS_COUNT … function renderStats) in index.html nicht gefunden.');
   process.exit(1);
 }
-const { PASS_COST, COUNTRIES, MUSEUMS, VISITS, computeStats, fmtDateLong } = vm.runInNewContext(
-  `${html.slice(start, end)}\n({ PASS_COST, COUNTRIES, MUSEUMS, VISITS, computeStats, fmtDateLong })`,
+const { PASS_COUNT, PASS_COST, COUNTRIES, MUSEUMS, VISITS, computeStats, visitLogHtml } = vm.runInNewContext(
+  `${html.slice(start, end)}\n({ PASS_COUNT, PASS_COST, COUNTRIES, MUSEUMS, VISITS, computeStats, visitLogHtml })`,
 );
 const byId = new Map(MUSEUMS.map((m) => [m.id, m]));
 const museumOf = (v) => byId.get(v.museumId) || {};
@@ -92,6 +92,18 @@ check(
   'VISITS: Ersparnis je Besuch ganzzahlig in €',
   'VISITS: Ersparnis muss ganzzahlig (€, CHF × 1,10 gerundet) sein',
 );
+const badCalc = VISITS.filter((v) => typeof v.amount !== 'number' ||
+  !(v.currency === 'EUR' ? v.amount === v.savings : v.currency === 'CHF' && Math.round(v.amount * 1.1) === v.savings));
+check(badCalc.length === 0, 'VISITS: savings = amount (EUR) bzw. amount × 1,10 gerundet (CHF)', `VISITS: Ersparnis passt nicht zu amount/currency: ${badCalc.map((v) => v.date + ' ' + v.museumId).join(', ')}`);
+const str = (x) => typeof x === 'string' && x.trim() !== '';
+const badVisit = VISITS.filter((v) => !str(v.travelers) || !str(v.regular) || !Array.isArray(v.highlights) || !v.highlights.length ||
+  !v.highlights.every(str) || (v.ticket != null && !str(v.ticket)) || (v.calc != null && !str(v.calc)));
+check(badVisit.length === 0, 'VISITS: Kartenfelder (travelers, regular, highlights, ggf. ticket/calc)', `VISITS: Kartenfelder fehlen oder leer: ${badVisit.map((v) => v.date + ' ' + v.museumId).join(', ')}`);
+const okCount = (c) => (Number.isInteger(c) && c > 0) || (Array.isArray(c) && c.length === 2 && c.every(Number.isInteger) && c[0] < c[1]);
+const badCard = [...new Set(VISITS.map((v) => v.museumId))].map((id) => byId.get(id)).filter((m) => m && (
+  !str(m.emoji) || !str(m.address) || !str(m.region) || !str(m.about) || !Number.isInteger(m.dist) ||
+  !m.visitors || !okCount(m.visitors.count) || (m.visitors.year != null && !Number.isInteger(m.visitors.year))));
+check(badCard.length === 0, 'Besuchte Museen: Kartenfelder (emoji, address, region, about, dist, visitors)', `Besuchte Museen: Kartenfelder fehlen: ${badCard.map((m) => m.id).join(', ')}`);
 
 // ── 2. index.html: keine hartkodierten Kennzahlen, Struktur ─────────────────
 check(!/const savings\s*=\s*\d+/.test(html), 'index.html: kein hartkodiertes `const savings`', 'index.html: hartkodiertes `const savings = <Zahl>` gefunden');
@@ -123,32 +135,21 @@ check(
   'index.html: handgeschriebene `museum-item`-Karte im HTML — Museum in MUSEUMS eintragen',
 );
 
-// Tagebuch-Karten (ohne Expeditionsstart-Karte): Anzahl, Datum, Ersparnis
-const diary = html.slice(html.indexOf('<div class="visit-log">'), html.indexOf('EINTRAG START'));
-const cardChunks = diary.split(/<div class="visit-card (?:swiss|france|germany)">/).slice(1);
-check(cardChunks.length === n, `Tagebuch: ${n} Karten = ${n} Besuche`, `Tagebuch: ${cardChunks.length} Karten, aber ${n} Besuche in VISITS`);
-const reversed = VISITS.slice().reverse();
-cardChunks.forEach((chunk, i) => {
-  const v = reversed[i];
-  if (!v) return;
-  const date = ((chunk.match(/📅<\/span>\s*<span>(\d{1,2}\. \S+ \d{4})/) || [])[1] || '').replace(/^0/, '');
-  check(date === fmtDateLong(v.date), `Tagebuch-Karte ${i + 1}: Datum ${date}`, `Tagebuch-Karte ${i + 1} (${museumOf(v).name}): Datum „${date}“ ≠ VISITS „${fmtDateLong(v.date)}“`);
-  const badge = (chunk.match(/visit-badge[^>]*>([\s\S]*?)<\/div>/) || [])[1] || '';
-  const eur = (badge.match(/(\d+)\s*€\s*gespart/) || [])[1];
-  check(Number(eur) === v.savings, `Tagebuch-Karte ${i + 1}: Ersparnis ${eur} €`, `Tagebuch-Karte ${i + 1} (${museumOf(v).name}): Badge ${eur} € ≠ VISITS ${v.savings} €`);
-});
+// Tagebuch: Karten nur aus VISITS erzeugt
+check(
+  /<div class="visit-log" id="visit-log"><\/div>/.test(html) && !/<div class="visit-card[ "]/.test(html.slice(0, html.indexOf('<script>'))),
+  'index.html: Tagebuch-Karten werden aus VISITS erzeugt (keine handgeschriebenen Karten)',
+  'index.html: handgeschriebene `visit-card` im HTML oder Container #visit-log fehlt — Besuch in VISITS eintragen',
+);
+const log = visitLogHtml();
+const cardCount = (log.match(/<div class="visit-card /g) || []).length;
+check(cardCount === n + 1, `Tagebuch: ${n} Besuchskarten + Startkarte erzeugt`, `Tagebuch: ${cardCount} Karten erzeugt, erwartet ${n + 1}`);
+check(!/undefined|NaN|null|\[object/.test(log), 'Tagebuch: keine leeren Werte (undefined/NaN/null) in den Karten', 'Tagebuch: undefined/NaN/null in erzeugten Karten — Pflichtfeld fehlt');
+check((log.match(/Break-Even geschafft/g) || []).length === (st.beVisit ? 1 : 0), 'Tagebuch: Break-Even-Hinweis genau beim erreichenden Besuch', 'Tagebuch: Break-Even-Hinweis fehlt oder doppelt');
 
 // ── 3. DATABASE.MD ───────────────────────────────────────────────────────────
 const db = read('DATABASE.MD');
-const dbVisits = db.slice(db.indexOf('## TABELLE: visits'), db.indexOf('## MUSEEN'));
-const dbRows = dbVisits.split('\n').filter((l) => /^\|\s*\d+\s*\|/.test(l)).map((l) => l.split('|').map((c) => c.trim()));
-check(dbRows.length === n, `DATABASE.MD visits: ${n} Zeilen`, `DATABASE.MD visits: ${dbRows.length} Zeilen ≠ ${n} Besuche`);
-const dbSum = dbRows.reduce((sum, r) => sum + Number(r[7]), 0);
-check(dbSum === st.total, `DATABASE.MD visits: Summe ${dbSum} € = ${st.total} €`, `DATABASE.MD visits: Summe ${dbSum} € ≠ VISITS ${st.total} €`);
-const dbDates = dbRows.map((r) => r[3]).sort().join();
-check(dbDates === VISITS.map((v) => v.date).sort().join(), 'DATABASE.MD visits: Daten stimmen', 'DATABASE.MD visits: Daten weichen von VISITS ab');
-const dbPairs = dbRows.map((r) => `${r[3]} ${r[2]}`).sort().join();
-check(dbPairs === VISITS.map((v) => `${v.date} ${v.museumId}`).sort().join(), 'DATABASE.MD visits: museum_id = VISITS.museumId', 'DATABASE.MD visits: museum_id weicht von VISITS.museumId ab');
+check(!/## TABELLE: visits|Recherche-Notizen/.test(db), 'DATABASE.MD: keine Besuchstabelle und keine Recherche-Notizen (Daten in VISITS/MUSEUMS)', 'DATABASE.MD: Besuchstabelle oder Recherche-Notizen gefunden — gehören nach VISITS/MUSEUMS');
 check(!/^### Besucht|^\|\s*(CH|DE|FR)-\d+\s*\|\s*[^|]*\|\s*[^|]*\|\s*(CH|DE|FR)\s*\|/m.test(db), 'DATABASE.MD: keine Museumstabellen (Museumsdaten nur in MUSEUMS)', 'DATABASE.MD: Museumstabelle gefunden — Museumsdaten gehören nach MUSEUMS in index.html');
 check(!/savings_summary|Gesamtersparnis:|Datenstand Besuche/.test(db), 'DATABASE.MD: keine abgeleiteten Summen (Kennzahlen nur aus VISITS)', 'DATABASE.MD: abgeleitete Summe gefunden (savings_summary/Gesamtersparnis/Datenstand) — Kennzahlen nur aus VISITS');
 
@@ -160,14 +161,9 @@ check(
   'MEMORY.MD: Bilanzzahlen oder Besuchsprotokoll gefunden — gehören nicht in den Einstieg',
 );
 const memCost = (mem.match(/(\d+) € = (\d+) €/) || []).slice(1).map(Number);
-check(memCost[0] * 2 === PASS_COST && memCost[1] === PASS_COST, `MEMORY.MD: Passkosten ${PASS_COST} € = PASS_COST`, `MEMORY.MD: Passkosten „${memCost.join(' → ')}“ passen nicht zu PASS_COST ${PASS_COST}`);
+check(memCost[0] * PASS_COUNT === PASS_COST && memCost[1] === PASS_COST, `MEMORY.MD: Passkosten ${PASS_COST} € = PASS_COST`, `MEMORY.MD: Passkosten „${memCost.join(' → ')}“ passen nicht zu PASS_COST ${PASS_COST}`);
 
-// ── 5. PERSOENLICHE-NOTIZEN.MD ───────────────────────────────────────────────
-const notes = read('PERSOENLICHE-NOTIZEN.MD');
-const noteHeads = (notes.match(/^## Besuch \d+:/gm) || []).length;
-check(noteHeads === n, `PERSOENLICHE-NOTIZEN.MD: ${n} Einträge`, `PERSOENLICHE-NOTIZEN.MD: ${noteHeads} Einträge ≠ ${n}`);
-
-// ── 6. Doku ohne veraltbare Kennzahlen ───────────────────────────────────────
+// ── 5. Doku ohne veraltbare Kennzahlen ───────────────────────────────────────
 for (const file of ['MEMORY.MD', 'docs/adm/ARCHITEKTUR.MD', 'docs/usr/ADMIN-BEREICH.MD']) {
   const txt = read(file);
   check(!/const savings\s*=\s*\d+/.test(txt) && !/aktueller Wert:\s*\d+/.test(txt), `${file}: keine festen Kennzahlen`, `${file}: feste Kennzahl (const savings / aktueller Wert) gefunden — auf VISITS verweisen`);

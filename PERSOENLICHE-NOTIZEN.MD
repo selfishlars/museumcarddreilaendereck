@@ -6,7 +6,7 @@ beschreibung: Tagebuch-Gedächtnis des Projekts mit persönlichen Erlebnissen, H
 
 # PERSOENLICHE-NOTIZEN.MD — Museums-PASS Besuche
 
-Erlebnisse, Highlights und Erinnerungen zu jedem besuchten Museum.
+Freies Tagebuch: Erlebnisse und Erinnerungen zu besuchten Museen, ohne Pflicht zum Abgleich. Die Highlights auf der Seite stehen in `VISITS` (`index.html`).
 
 ---
 

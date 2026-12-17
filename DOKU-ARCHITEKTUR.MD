@@ -18,9 +18,9 @@ Je Thema genau eine Datei; alle anderen verweisen.
 
 | Thema | Kanonische Quelle |
 |-------|-------------------|
-| Museums- und Besuchsdaten, alle Kennzahlen | `MUSEUMS`, `VISITS` in `index.html` |
-| Besuchstabelle, Preis-/Ersparnis-/Distanz-Regeln, CHF-Kurs | `DATABASE.MD` |
-| Erlebnisse je Besuch | `PERSOENLICHE-NOTIZEN.MD` (plus Besuchskarte in `index.html`) |
+| Museums- und Besuchsdaten inkl. Highlights und Besucherzahlen, alle Kennzahlen, Tagebuch-Karten | `MUSEUMS`, `VISITS` in `index.html` |
+| Preis-/Ersparnis-/Distanz-Regeln, CHF-Kurs, Pässe, Reisende | `DATABASE.MD` |
+| Freie Erinnerungen (Tagebuch ohne Abgleich) | `PERSOENLICHE-NOTIZEN.MD` |
 | Checkliste neuer Besuch, neues Museum | `docs/usr/ADMIN-BEREICH.MD` |
 | Thermometer-Logik, Datenmodell, technische Randbedingungen | `docs/adm/ARCHITEKTUR.MD` |
 | Commit-Checkliste | Regelwerk Abschnitt 5, Projektzusatz in `AGENTS.md` |
@@ -38,8 +38,8 @@ Alle Dateien sind in git (außer `.claude/`, gitignored).
 | `AGENTS.md` | Coding-Konventionen, Projektzusatz Commit-Checkliste | Tech-Stack- oder Konventions-Änderung |
 | `CLAUDE.md`, `GEMINI.md` | Verweise auf `MEMORY.MD` und Regelwerk | — |
 | `DOKU-ARCHITEKTUR.MD` | Diese Datei | Neue Datei, geänderte Zuständigkeit |
-| `DATABASE.MD` | Pässe, Besuchstabelle, Konventionen | Neuer Besuch, geänderte Rechenregel |
-| `PERSOENLICHE-NOTIZEN.MD` | Erlebnisse je Besuch | Neuer Besuch |
+| `DATABASE.MD` | Pässe, Reisende, Bezugspunkt, Konventionen | Neuer Pass, geänderte Rechenregel |
+| `PERSOENLICHE-NOTIZEN.MD` | Freie Erinnerungen je Besuch | Optional |
 | `index.html` | Gesamte App (CSS + JS inline) | Jede inhaltliche Änderung |
 | `CNAME` | Custom Domain für GitHub Pages | Domain-Wechsel |
 | `tools/check-consistency.mjs` | Prüft `MUSEUMS`/`VISITS` (Schema, Verweise) und `index.html` ↔ Doku | Neues Datenfeld, neue Kennzahl oder Doku-Tabelle |
@@ -56,7 +56,7 @@ Alle Dateien sind in git (außer `.claude/`, gitignored).
 
 | Wenn X geändert wird… | …dann diese Dateien aktualisieren |
 |-----------------------|----------------------------------|
-| Neuer Besuch | `index.html` (`MUSEUMS`, `VISITS`, Besuchskarte), `DATABASE.MD` (`visits`), `PERSOENLICHE-NOTIZEN.MD` |
+| Neuer Besuch | `index.html` (`VISITS`; beim ersten Besuch Kartenfelder in `MUSEUMS`), optional `PERSOENLICHE-NOTIZEN.MD` |
 | Neues Museum / Preis | `index.html` (`MUSEUMS`) |
 | Rechenregel / Thermometer | `index.html`, `docs/adm/ARCHITEKTUR.MD`, ggf. `DATABASE.MD` und Prüfskript |
 | MCP-Server, Deployment | `docs/adm/INFRASTRUKTUR.MD` |
