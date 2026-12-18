@@ -22,7 +22,7 @@ Eine Seite (`index.html`) plus lokale Schriften und Leaflet in `vendor/`; kein B
 
 | Komponente | Detail |
 |------------|--------|
-| App-Datei | `index.html` (CSS + JS inline, Leaflet extern) |
+| App-Datei | `index.html` (CSS + JS inline; Leaflet und Schriften aus `vendor/`) |
 | Hosting | GitHub Pages (CNAME: museum.hertenbw.de) |
 | Schriftarten | Playfair Display, Crimson Text, Special Elite lokal (`vendor/fonts/fonts.css`, woff2, latin + latin-ext) |
 | Karte | Leaflet.js 1.9.4 lokal (`vendor/leaflet/`) + OpenStreetMap-Kacheln (kein API-Key) |
@@ -170,12 +170,14 @@ Bei Gleichstand entscheidet die Reihenfolge im Array.
 | `updateCountdown()` | Verbleibende Tage einschließlich heute und letztem Gültigkeitstag (`#days-remaining`) |
 | Leaflet-IIFE | Karte initialisieren, Pins aus `VISITS` setzen |
 
-**Datenquelle (nach jedem Besuch einen Eintrag am Ende von `VISITS` ergänzen):**
+**Datenquelle (nach jedem Besuch einen Eintrag am Ende von `VISITS` ergänzen; Felder: „DATENMODELL BESUCHE“):**
 ```javascript
-{ date: 'YYYY-MM-DD', museumId: 'FR-015', savings: 50 }
+{ date: 'YYYY-MM-DD', museumId: 'CH-017', savings: 55, amount: 50, currency: 'CHF', calc: '2 × CHF 25',
+  travelers: 'Anon 1, Anon 2, Kind 1 & Kind 2', regular: 'CHF 25 / Erw. · unter 25 J. frei',
+  highlights: ['**Highlight:** …', '…'] }
 ```
 
-- `museumId` verweist auf `MUSEUMS`; das Museum braucht `lat`/`lng`
+- `museumId` verweist auf `MUSEUMS`; das Museum braucht `lat`/`lng` und die Kartenfelder (`emoji`, `address`, `region`, `about`, `visitors`)
 - `repeat: true` — Wiederholungsbesuch (gleiche `museumId` wie ein früherer Erstbesuch). Zählt in Ersparnis und Besuche, nicht in „Entdeckte Museen“, „Bereits besucht“ und Karten-Pins; das Popup des Erstbesuchs listet ihn mit
 
 Alle Kennzahlen (Summe, Netto, Ø, Prozent, Zähler, Break-Even-Datum) werden zur Laufzeit daraus berechnet — nirgends von Hand pflegen. Aktuelle Werte: die Seite selbst. Konsistenz mit der Doku prüft `node tools/check-consistency.mjs`.

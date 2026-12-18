@@ -1,7 +1,7 @@
 ---
 name: PERSOENLICHE-NOTIZEN.MD
-description: Diary memory of the project with personal experiences, highlights and memories for each museum visit.
-beschreibung: Tagebuch-Gedächtnis des Projekts mit persönlichen Erlebnissen, Highlights und Erinnerungen je Museumsbesuch.
+description: Free diary with personal experiences and memories of museum visits; the highlights shown on the site live in VISITS.
+beschreibung: Freies Tagebuch mit persönlichen Erlebnissen und Erinnerungen zu Museumsbesuchen; die Highlights der Seite stehen in VISITS.
 ---
 
 # PERSOENLICHE-NOTIZEN.MD — Museums-PASS Besuche

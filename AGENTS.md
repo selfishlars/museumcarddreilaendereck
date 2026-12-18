@@ -115,7 +115,7 @@ node tools/check-consistency.mjs
 - `const` für unveränderliche Werte, `let` für mutable
 
 **Strings:**
-- Template Literals für HTML-Generierung
+- HTML-Generierung per Template Literal oder String-Verkettung; Freitexte immer durch `escHtml()`
 - Einfache Quotes für Strings: `'text'`
 
 **DOM-Zugriff:**
